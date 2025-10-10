@@ -84,13 +84,14 @@ python3 generate_index.py
 **What it scans:**
 - `threejs_viz/threejs_viz_*.html` → Three.js demos
 - `sdg_viz/sdg_viz_*.html` → SDG network visualizations
+- `d3_test/d3_viz_*.html` → D3 data visualizations
 - `mapbox_test/mapbox_globe_*/index.html` → Mapbox globe visualizations
 - `claude_code_devtools/claude_devtool_*.html` → Claude Code developer tools
 - `src/ui_hybrid_*.html` → UI single-file components
 - `src_infinite/ui_hybrid_*.html` → Infinite mode UI
 - `src_group/ui_hybrid_*/index.html` → Modular UI components
 
-**Current stats:** 101 demos across 6 categories
+**Current stats:** 107 demos across 7 categories
 
 ### File Structure
 
@@ -109,6 +110,11 @@ infinite-agents/
 ├── sdg_viz/                    # SDG network demos
 │   ├── sdg_viz_1.html
 │   ├── sdg_viz_2.html
+│   └── ...
+│
+├── d3_test/                    # D3 data visualizations
+│   ├── d3_viz_1.html
+│   ├── d3_viz_2.html
 │   └── ...
 │
 ├── mapbox_test/                # Mapbox globe visualizations
@@ -314,7 +320,7 @@ python3 -m http.server 8889
 firefox http://localhost:8889/
 
 # Check status
-find threejs_viz sdg_viz src src_infinite src_group -name "*.html" | wc -l
+find threejs_viz sdg_viz d3_test mapbox_test claude_code_devtools src src_infinite src_group -name "*.html" | wc -l
 ```
 
 ## Future Enhancements
@@ -331,4 +337,4 @@ Potential improvements to consider:
 
 **Last Updated:** October 9, 2025
 **Current Version:** Dynamic auto-discovery
-**Total Demos:** 101 (and counting!)
+**Total Demos:** 107 (and counting!)

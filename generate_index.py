@@ -85,6 +85,7 @@ def generate_demo_data():
     demos = {
         'threejs': [],
         'sdg': [],
+        'd3': [],
         'mapbox': [],
         'claudeDevTools': [],
         'uiSingle': [],
@@ -119,6 +120,27 @@ def generate_demo_data():
             'path': filepath,
             'type': 'Network',
             'techniques': ['D3.js', 'Force Simulation']
+        })
+
+    # Scan D3 demos
+    d3_files = scan_directory('d3_test', 'd3_viz_*.html')
+    for i, filepath in enumerate(d3_files, 1):
+        title = extract_title_from_html(filepath) or f"D3 Viz {i}"
+        description = extract_description_from_html(filepath)
+
+        # Remove "D3 Visualization N: " prefix if present
+        if title.startswith('D3 Visualization'):
+            parts = title.split(':', 1)
+            if len(parts) > 1:
+                title = parts[1].strip()
+
+        demos['d3'].append({
+            'number': i,
+            'title': title,
+            'description': description,
+            'path': filepath,
+            'type': 'D3 Visualization',
+            'techniques': ['D3.js', 'Data Visualization', 'SVG']
         })
 
     # Scan Mapbox Globe demos
@@ -206,6 +228,7 @@ def generate_index_html(demos):
     total_demos = sum(len(demos[cat]) for cat in demos)
     threejs_count = len(demos['threejs'])
     sdg_count = len(demos['sdg'])
+    d3_count = len(demos['d3'])
     mapbox_count = len(demos['mapbox'])
     devtools_count = len(demos['claudeDevTools'])
     ui_count = len(demos['uiSingle']) + len(demos['uiModular'])
@@ -289,6 +312,7 @@ def main():
     print(f"\n📊 Found demos:")
     print(f"   • Three.js: {len(demos['threejs'])}")
     print(f"   • SDG Networks: {len(demos['sdg'])}")
+    print(f"   • D3 Visualizations: {len(demos['d3'])}")
     print(f"   • Mapbox Globes: {len(demos['mapbox'])}")
     print(f"   • Claude DevTools: {len(demos['claudeDevTools'])}")
     print(f"   • UI Single File: {len(demos['uiSingle'])}")

@@ -1,7 +1,7 @@
 # Claude Code Developer Tools
 
 > **Generated via Web-Enhanced Infinite Agentic Loop**
-> 8 progressive self-contained tools for Claude Code observability, search, and coordination
+> 11 progressive self-contained tools for Claude Code observability, search, and coordination
 
 ## Overview
 
@@ -11,7 +11,7 @@ This collection demonstrates the **web-enhanced infinite agentic loop** pattern,
 3. Applies those techniques to build a production-quality developer tool
 4. Builds upon patterns from previous iterations
 
-**Total Generated**: 8 tools (258KB)
+**Total Generated**: 11 tools (391KB)
 **Pattern**: Foundation → Intermediate → Advanced → Expert
 **Approach**: Progressive web learning with parallel agent coordination
 
@@ -179,6 +179,77 @@ This collection demonstrates the **web-enhanced infinite agentic loop** pattern,
 
 ---
 
+### Wave 3: Advanced Tools (Iterations 9-11)
+
+#### 9. Web Worker Event Processor (38KB)
+**Web Source**: [MDN Web Workers API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers)
+
+**Techniques Learned**:
+- `postMessage()` for main thread ↔ worker communication
+- Background processing pattern for CPU-intensive tasks
+- Worker lifecycle management (initialization, termination, error handling)
+
+**Features**:
+- Background analysis of large hook event datasets
+- 6 analysis types: pattern detection, error correlation, session metrics, agent comparison, anomaly detection
+- Real-time progress updates from worker thread
+- Processes thousands of events without blocking UI
+- Sample data generator for testing
+- Results displayed in organized cards
+
+**Purpose**: Process massive volumes of Claude Code hook events using Web Workers for background analysis without freezing the interface.
+
+---
+
+#### 10. IndexedDB Hook Event Store (42KB)
+**Web Source**: [MDN IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
+
+**Techniques Learned**:
+- Database versioning and migrations with `onupgradeneeded`
+- Compound indexes for multi-field queries `[source_app, timestamp]`
+- `IDBKeyRange` for efficient time-based and value-based filtering
+- Cursor-based iteration for memory-efficient pagination
+- Transaction management for data integrity
+
+**Features**:
+- Persistent IndexedDB storage for hook events
+- Real-time WebSocket integration (ws://localhost:4000/stream)
+- Advanced multi-field filtering and querying
+- Cursor-based pagination (50 events per page)
+- Import/export JSON/JSONL files
+- Aggregated statistics (events per app/session/type)
+- Database size monitoring and cleanup
+- Sample data with all event types
+
+**Purpose**: Production-grade persistent storage for Claude Code hook events with efficient querying and real-time updates.
+
+---
+
+#### 11. D3 Agent Coordination Graph (53KB)
+**Web Source**: [Observable D3 Force-Directed Graph](https://observablehq.com/@d3/force-directed-graph)
+
+**Techniques Learned**:
+- Force simulation with multiple forces (`forceLink`, `forceManyBody`, `forceCenter`, `forceCollide`)
+- Node drag behavior with `dragstarted`, `dragged`, `dragended` handlers
+- Tick-based position updates for physics-based animation
+- Zoom and pan with `d3.zoom()` behavior
+
+**Features**:
+- Interactive force-directed graph visualization
+- Nodes: Agent sessions, Tools, Subagents, User prompts
+- Links: Tool usage, Subagent spawning, Temporal sequences
+- Draggable nodes with physics simulation
+- Configurable physics (repulsion, link distance, strength)
+- Timeline replay with play/pause controls
+- Real-time WebSocket updates
+- Rich tooltips with event details
+- Color-coded by entity type
+- Sample multi-agent scenario with 3 subagents
+
+**Purpose**: Visualize agent coordination patterns, tool usage relationships, and multi-agent workflows using interactive force-directed graphs.
+
+---
+
 ## 📊 Progressive Learning Demonstrated
 
 ### Foundation Level (1-4)
@@ -193,11 +264,23 @@ This collection demonstrates the **web-enhanced infinite agentic loop** pattern,
 - **Interactivity**: Tooltips, sorting, filtering, animations
 - **Pattern Matching**: Advanced regex, lookahead/behind, named groups
 
+### Advanced Level (9-11)
+- **Web Workers**: Background processing, postMessage communication, worker lifecycle
+- **Parallel Analysis**: Pattern detection, error correlation, session metrics
+- **Progress Tracking**: Real-time progress updates from worker threads
+- **IndexedDB**: Database versioning, compound indexes, cursor pagination, transactions
+- **Persistent Storage**: Real-time WebSocket integration, efficient querying
+- **Force Simulation**: D3 physics-based layout, draggable nodes, zoom/pan
+- **Graph Visualization**: Agent coordination, tool relationships, temporal sequences
+
 ### Knowledge Accumulation
 Each tool builds on previous learnings:
 - Tool 6 uses FileReader from Tool 1
 - Tool 7 combines Canvas concepts from Tool 3 with D3 from Tool 6
 - Tool 8 extends search patterns from Tool 6 with regex power
+- Tool 9 processes data from Tool 1 using Web Workers for scalability
+- Tool 10 extends storage from Tool 2 with production-grade IndexedDB
+- Tool 11 combines D3 from Tools 6-7 with force simulation for graphs
 - All tools share dark theme UI and developer-focused design
 
 ---
@@ -227,10 +310,13 @@ Claude Code transcripts are stored at: `~/.claude/projects/[project-id]/transcri
 
 ### Recommended Workflow
 1. **Tool 1**: Load transcripts initially
-2. **Tool 2**: Cache important sessions
+2. **Tool 2 or 10**: Cache important sessions (LocalStorage or IndexedDB)
 3. **Tool 3**: Visualize timeline
 4. **Tool 7**: Analyze productivity metrics
 5. **Tool 6 or 8**: Search for specific patterns
+6. **Tool 9**: Process large event datasets with Web Workers
+7. **Tool 10**: Connect to live observability WebSocket feed
+8. **Tool 11**: Visualize multi-agent coordination patterns
 
 ---
 
@@ -298,11 +384,11 @@ Phase 5: Quality Validation
 
 ## 🔮 Future Waves (Planned)
 
-### Wave 3: Advanced Tools (9-12)
-- **Tool 9**: Web Workers for background search processing
-- **Tool 10**: IndexedDB for large-scale data storage
-- **Tool 11**: Force-directed conversation graph (D3)
-- **Tool 12**: Hierarchical sunburst for nested data
+### Wave 3: Advanced Tools (9-12) - ✅ 3/4 Complete
+- **Tool 9**: ✅ Web Workers for background event processing
+- **Tool 10**: ✅ IndexedDB for large-scale hook event storage
+- **Tool 11**: ✅ Force-directed agent coordination graph (D3)
+- **Tool 12**: Hierarchical sunburst for nested data (planned)
 
 ### Wave 4: Coordination Tools (13-16)
 - **Tool 13**: Broadcast Channel for cross-tab messaging
@@ -339,24 +425,27 @@ Phase 5: Quality Validation
 6. D3.js Getting Started
 7. Observable D3 Bar Chart
 8. MDN Regular Expressions
+9. MDN Web Workers API
+10. MDN IndexedDB API
+11. Observable D3 Force-Directed Graph
 
 ---
 
 ## 🎯 Key Achievements
 
 ### Technical
-✅ 8 self-contained developer tools (258KB total)
+✅ 11 self-contained developer tools (391KB total)
 ✅ Progressive web learning from real documentation
 ✅ Zero external dependencies (except D3 CDN)
-✅ Modern web APIs: FileReader, LocalStorage, Canvas, SVG, D3
-✅ Advanced patterns: regex lookahead/behind, named groups, data binding
+✅ Modern web APIs: FileReader, LocalStorage, Canvas, SVG, D3, Web Workers, IndexedDB, WebSocket
+✅ Advanced patterns: regex lookahead/behind, named groups, data binding, background processing, force simulation
 
 ### Process
 ✅ Web-enhanced infinite loop successfully demonstrated
 ✅ Parallel agent coordination with unique web assignments
 ✅ Knowledge accumulation across iterations
 ✅ Documented learning with source attribution
-✅ Progressive difficulty: foundation → intermediate
+✅ Progressive difficulty: foundation → intermediate → advanced
 
 ### Design
 ✅ Consistent dark theme across all tools
@@ -372,8 +461,8 @@ Phase 5: Quality Validation
 - **HTML5**: Semantic structure, Canvas, SVG
 - **CSS3**: Grid, Flexbox, Transitions, Custom Properties
 - **JavaScript ES6+**: Async/await, Classes, Arrow functions
-- **D3.js v7**: Data binding, scales, transitions
-- **Web APIs**: FileReader, LocalStorage, Canvas, Storage Events
+- **D3.js v7**: Data binding, scales, transitions, force simulation
+- **Web APIs**: FileReader, LocalStorage, IndexedDB, Canvas, Storage Events, Web Workers, WebSocket
 - **Regex**: Advanced patterns with lookbehind/ahead
 
 ---
@@ -401,5 +490,6 @@ These tools are generated as examples of the web-enhanced infinite agentic loop 
 
 **Generated**: October 9, 2025
 **Process**: Web-Enhanced Infinite Agentic Loop
-**Total Iterations**: 8 (Foundation + Intermediate)
-**Remaining Waves**: 4 (Advanced, Coordination, Expert, ML-Enhanced)
+**Total Iterations**: 11 (Foundation + Intermediate + Advanced)
+**Wave 3 Status**: 3/4 complete (Tools 9-11 ✅, Tool 12 remaining)
+**Remaining Waves**: Wave 3 completion, then Waves 4-6 (Coordination, Expert, ML-Enhanced)
