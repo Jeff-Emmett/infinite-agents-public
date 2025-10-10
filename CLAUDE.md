@@ -50,6 +50,31 @@ The `/project:infinite-web` command adds progressive web-based learning where ea
 
 **Key Enhancement:** Each iteration fetches a web URL, learns specific techniques, and applies them to create progressively sophisticated outputs. See [WEB_ENHANCED_GUIDE.md](WEB_ENHANCED_GUIDE.md) for details.
 
+### Running SDG Network Visualizations (NEW!)
+
+Generate progressive SDG (Sustainable Development Goals) network visualizations with automatic API discovery:
+
+```bash
+# Single SDG network visualization
+/project:infinite-web specs/sdg_network_progressive.md sdg_viz 1
+
+# Small batch (5 iterations, different APIs)
+/project:infinite-web specs/sdg_network_progressive.md sdg_viz 5
+
+# Medium batch with progressive techniques
+/project:infinite-web specs/sdg_network_progressive.md sdg_viz 12 specs/sdg_network_url_strategy.json
+
+# Infinite mode - continuous API discovery and visualization improvement
+/project:infinite-web specs/sdg_network_progressive.md sdg_viz infinite specs/sdg_network_url_strategy.json
+```
+
+**Key Features:**
+- Automatic discovery of open APIs (environmental, scientific, SDG data)
+- Force-directed network graphs with D3.js
+- Progressive enhancements: node colors, edge strength, interactivity
+- Each iteration integrates new data sources and visualization techniques
+- See [SDG_NETWORK_GUIDE.md](SDG_NETWORK_GUIDE.md) for complete guide
+
 ## Architecture & Structure
 
 ### Command System
@@ -68,6 +93,8 @@ The project uses Claude Code's custom commands feature:
 - **Web-Enhanced Specs (NEW!):**
   - `specs/d3_visualization_progressive.md` - D3.js visualizations with progressive web learning
   - `specs/d3_url_strategy.json` - Curated URL progression for D3 learning
+  - `specs/sdg_network_progressive.md` - SDG network visualizations with API discovery
+  - `specs/sdg_network_url_strategy.json` - Progressive learning for network graphs and APIs
 - Specs define naming patterns, content structure, design dimensions, quality standards, and web integration strategy
 
 ### Multi-Agent Orchestration Pattern
@@ -97,7 +124,11 @@ Both infinite commands implement sophisticated parallel agent coordination:
 
 **Web-Enhanced Loop Outputs (NEW!):**
 - `d3_viz/` - D3 visualizations with progressive web learning (create with `/project:infinite-web`)
-- Each output file documents its web source and learning application
+- `sdg_viz/` - SDG network visualizations with API discovery (create with `/project:infinite-web`)
+- Each output file documents its web source, API sources, and learning application
+
+**Reference Projects:**
+- `ai_docs/sdg-network-modelling/` - Original SDG network baseline implementation
 
 ### Key Implementation Details
 **Original Loop:**
