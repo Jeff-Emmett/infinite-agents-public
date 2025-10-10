@@ -5,3 +5,6 @@ RUN:
 
 READ:
     ai_docs/full-initial.md
+    .claude/commands/infinite-web.md
+    DASHBOARD.md
+

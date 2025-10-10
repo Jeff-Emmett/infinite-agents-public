@@ -1,3 +1,6 @@
+<!-- Auto-generated: 2025-10-09 18:32:26 by generate_index.py -->
+<!-- Auto-generated: 2025-10-09 18:45:46 by generate_index.py -->
+<!-- Auto-generated: 2025-10-09 18:56:45 by generate_index.py -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -371,11 +374,11 @@
         <!-- Statistics -->
         <div class="stats-bar">
             <div class="stat-card">
-                <div class="stat-number" id="totalDemos">73</div>
+                <div class="stat-number" id="totalDemos">101</div>
                 <div class="stat-label">Total Demos</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number">4</div>
+                <div class="stat-number">6</div>
                 <div class="stat-label">Categories</div>
             </div>
             <div class="stat-card">
@@ -397,6 +400,8 @@
                 <button class="filter-btn active" data-filter="all">All Demos</button>
                 <button class="filter-btn" data-filter="threejs">Three.js 3D</button>
                 <button class="filter-btn" data-filter="sdg">SDG Networks</button>
+                <button class="filter-btn" data-filter="mapbox">Mapbox Globes</button>
+                <button class="filter-btn" data-filter="claudeDevTools">Claude DevTools</button>
                 <button class="filter-btn" data-filter="ui-single">UI Hybrid (Single File)</button>
                 <button class="filter-btn" data-filter="ui-modular">UI Hybrid (Modular)</button>
             </div>
@@ -423,9 +428,35 @@
                     <h2>SDG Network Visualizations</h2>
                     <p>Force-directed network graphs with API discovery and progressive D3.js techniques</p>
                 </div>
-                <div class="category-count">3 demos</div>
+                <div class="category-count">14 demos</div>
             </div>
             <div class="demo-grid" id="sdg-grid"></div>
+        </div>
+
+        <!-- Mapbox Globes Category -->
+        <div class="category-section" data-category="mapbox">
+            <div class="category-header">
+                <div class="category-icon">🌐</div>
+                <div class="category-title">
+                    <h2>Mapbox Globe Visualizations</h2>
+                    <p>Interactive 3D globe visualizations with geospatial data using Mapbox GL JS</p>
+                </div>
+                <div class="category-count">9 demos</div>
+            </div>
+            <div class="demo-grid" id="mapbox-grid"></div>
+        </div>
+
+        <!-- Claude DevTools Category -->
+        <div class="category-section" data-category="claudeDevTools">
+            <div class="category-header">
+                <div class="category-icon">🛠️</div>
+                <div class="category-title">
+                    <h2>Claude Code Developer Tools</h2>
+                    <p>Interactive developer tools for Claude Code sessions, transcripts, and analytics</p>
+                </div>
+                <div class="category-count">8 demos</div>
+            </div>
+            <div class="demo-grid" id="devtools-grid"></div>
         </div>
 
         <!-- UI Hybrid Single File Category -->
@@ -468,118 +499,1124 @@
     <script>
         // Demo Data
         const demos = {
-            threejs: [
+        "threejs": [
                 {
-                    number: 1,
-                    title: 'Rotating Geometries',
-                    description: 'Foundation: Scene setup, camera, renderer, and basic geometric objects with rotation animation',
-                    path: 'threejs_viz/threejs_viz_1.html',
-                    type: 'Foundation',
-                    techniques: ['Scene Setup', 'PerspectiveCamera', 'WebGLRenderer', 'Basic Animation']
+                        "number": 1,
+                        "title": "Rotating Geometries",
+                        "description": "Basic scene setup with animated rotation",
+                        "path": "threejs_viz/threejs_viz_1.html",
+                        "type": "Foundation",
+                        "techniques": []
                 },
                 {
-                    number: 2,
-                    title: 'Animated Lighting',
-                    description: 'Foundation: Dynamic lighting with orbiting colored point lights and material interaction',
-                    path: 'threejs_viz/threejs_viz_2.html',
-                    type: 'Foundation',
-                    techniques: ['PointLight', 'AmbientLight', 'MeshStandardMaterial', 'Light Animation']
+                        "number": 2,
+                        "title": "Animated Lighting",
+                        "description": "Dynamic lighting with moving light sources",
+                        "path": "threejs_viz/threejs_viz_2.html",
+                        "type": "Foundation",
+                        "techniques": []
                 },
                 {
-                    number: 3,
-                    title: 'Particle Universe',
-                    description: 'Foundation: 10,000 GPU-accelerated particles with custom shaders and BufferGeometry',
-                    path: 'threejs_viz/threejs_viz_3.html',
-                    type: 'Foundation',
-                    techniques: ['BufferGeometry', 'Custom Shaders', 'Points', 'GPU Particles']
+                        "number": 3,
+                        "title": "Three.js Particle Universe",
+                        "description": "Technique: GPU-accelerated particle system",
+                        "path": "threejs_viz/threejs_viz_3.html",
+                        "type": "Foundation",
+                        "techniques": []
                 },
                 {
-                    number: 4,
-                    title: 'Material Gallery',
-                    description: 'Foundation: Showcase of 6 different Three.js material types and their properties',
-                    path: 'threejs_viz/threejs_viz_4.html',
-                    type: 'Foundation',
-                    techniques: ['Materials', 'PBR', 'Lighting', 'MeshStandardMaterial']
+                        "number": 4,
+                        "title": "Material Gallery",
+                        "description": "Comparing Three.js material types",
+                        "path": "threejs_viz/threejs_viz_4.html",
+                        "type": "Foundation",
+                        "techniques": []
                 },
                 {
-                    number: 5,
-                    title: 'Geometry Morphing',
-                    description: 'Foundation: Dynamic geometry transformation with easing and choreographed animation',
-                    path: 'threejs_viz/threejs_viz_5.html',
-                    type: 'Foundation',
-                    techniques: ['Transformation', 'Easing', 'Animation', 'Morphing']
+                        "number": 5,
+                        "title": "Three.js Visualization 5: Geometry Morphing",
+                        "description": "Dynamic geometry transformation and scaling",
+                        "path": "threejs_viz/threejs_viz_5.html",
+                        "type": "Foundation",
+                        "techniques": []
                 }
-            ],
-            sdg: [
+        ],
+        "sdg": [
                 {
-                    number: 1,
-                    title: 'SDG Network Viz 1',
-                    description: 'Force-directed network graph with API-sourced SDG data',
-                    path: 'sdg_viz/sdg_viz_1.html',
-                    type: 'Network',
-                    techniques: ['D3.js', 'Force Simulation', 'API Integration']
+                        "number": 1,
+                        "title": "SDG Network Visualization - Force-Directed Graph",
+                        "description": "Interactive demo",
+                        "path": "sdg_viz/sdg_viz_1.html",
+                        "type": "Network",
+                        "techniques": [
+                                "D3.js",
+                                "Force Simulation"
+                        ]
                 },
                 {
-                    number: 2,
-                    title: 'SDG Network Viz 2',
-                    description: 'Enhanced network visualization with interactive node exploration',
-                    path: 'sdg_viz/sdg_viz_2.html',
-                    type: 'Network',
-                    techniques: ['D3.js', 'Interactivity', 'Data Binding']
+                        "number": 2,
+                        "title": "SDG Visualization 10 - Practical Bipartite Dashboard",
+                        "description": "Interactive demo",
+                        "path": "sdg_viz/sdg_viz_10.html",
+                        "type": "Network",
+                        "techniques": [
+                                "D3.js",
+                                "Force Simulation"
+                        ]
                 },
                 {
-                    number: 3,
-                    title: 'SDG Network Viz 3',
-                    description: 'Advanced network with progressive enhancement techniques',
-                    path: 'sdg_viz/sdg_viz_3.html',
-                    type: 'Network',
-                    techniques: ['D3.js', 'Progressive Enhancement', 'Complex Networks']
+                        "number": 3,
+                        "title": "SDG Network Visualization 11 - Enhanced Side Panels & Information Design",
+                        "description": "Interactive demo",
+                        "path": "sdg_viz/sdg_viz_11.html",
+                        "type": "Network",
+                        "techniques": [
+                                "D3.js",
+                                "Force Simulation"
+                        ]
+                },
+                {
+                        "number": 4,
+                        "title": "SDG Network - Iteration 12: Refined Aesthetics & Beautiful Nodes",
+                        "description": "Interactive demo",
+                        "path": "sdg_viz/sdg_viz_12.html",
+                        "type": "Network",
+                        "techniques": [
+                                "D3.js",
+                                "Force Simulation"
+                        ]
+                },
+                {
+                        "number": 5,
+                        "title": "SDG Network Visualization 13 - Advanced Filtering & Exploration",
+                        "description": "Interactive demo",
+                        "path": "sdg_viz/sdg_viz_13.html",
+                        "type": "Network",
+                        "techniques": [
+                                "D3.js",
+                                "Force Simulation"
+                        ]
+                },
+                {
+                        "number": 6,
+                        "title": "SDG Network Dashboard v1.0 - Production Ready",
+                        "description": "Interactive demo",
+                        "path": "sdg_viz/sdg_viz_14.html",
+                        "type": "Network",
+                        "techniques": [
+                                "D3.js",
+                                "Force Simulation"
+                        ]
+                },
+                {
+                        "number": 7,
+                        "title": "SDG Network Viz 2: Environmental Indicators Network",
+                        "description": "Interactive demo",
+                        "path": "sdg_viz/sdg_viz_2.html",
+                        "type": "Network",
+                        "techniques": [
+                                "D3.js",
+                                "Force Simulation"
+                        ]
+                },
+                {
+                        "number": 8,
+                        "title": "SDG Network Viz 3 - Global Biodiversity Interaction Network",
+                        "description": "Interactive demo",
+                        "path": "sdg_viz/sdg_viz_3.html",
+                        "type": "Network",
+                        "techniques": [
+                                "D3.js",
+                                "Force Simulation"
+                        ]
+                },
+                {
+                        "number": 9,
+                        "title": "SDG Network - Air Quality Monitoring (Performance Optimized)",
+                        "description": "Interactive demo",
+                        "path": "sdg_viz/sdg_viz_4.html",
+                        "type": "Network",
+                        "techniques": [
+                                "D3.js",
+                                "Force Simulation"
+                        ]
+                },
+                {
+                        "number": 10,
+                        "title": "SDG Network Viz 5 - Advanced Color Encodings & Visual Hierarchy",
+                        "description": "Interactive demo",
+                        "path": "sdg_viz/sdg_viz_5.html",
+                        "type": "Network",
+                        "techniques": [
+                                "D3.js",
+                                "Force Simulation"
+                        ]
+                },
+                {
+                        "number": 11,
+                        "title": "SDG Network Viz 6 - ETL Pipeline with Embedded Multi-Year Data",
+                        "description": "Interactive demo",
+                        "path": "sdg_viz/sdg_viz_6.html",
+                        "type": "Network",
+                        "techniques": [
+                                "D3.js",
+                                "Force Simulation"
+                        ]
+                },
+                {
+                        "number": 12,
+                        "title": "SDG Network - Exploratory Analysis: Brushing & Linking",
+                        "description": "Interactive demo",
+                        "path": "sdg_viz/sdg_viz_7.html",
+                        "type": "Network",
+                        "techniques": [
+                                "D3.js",
+                                "Force Simulation"
+                        ]
+                },
+                {
+                        "number": 13,
+                        "title": "SDG Network Viz 8 - Hierarchical SDG Taxonomy with Multi-Layout Transitions",
+                        "description": "Interactive demo",
+                        "path": "sdg_viz/sdg_viz_8.html",
+                        "type": "Network",
+                        "techniques": [
+                                "D3.js",
+                                "Force Simulation"
+                        ]
+                },
+                {
+                        "number": 14,
+                        "title": "SDG Network Visualization 9 - High Performance Canvas Rendering",
+                        "description": "Interactive demo",
+                        "path": "sdg_viz/sdg_viz_9.html",
+                        "type": "Network",
+                        "techniques": [
+                                "D3.js",
+                                "Force Simulation"
+                        ]
                 }
-            ],
-            uiSingle: [],
-            uiModular: [
+        ],
+        "mapbox": [
                 {
-                    number: 1,
-                    title: 'UI Hybrid 1 (Modular)',
-                    description: 'Professional 3-file architecture with separated HTML, CSS, and JavaScript',
-                    path: 'src_group/ui_hybrid_1/index.html',
-                    type: 'Modular',
-                    techniques: ['Separation of Concerns', 'Modular Architecture']
+                        "number": 1,
+                        "title": "Global Population Distribution",
+                        "description": "Interactive demo",
+                        "path": "mapbox_test/mapbox_globe_1/index.html",
+                        "type": "Globe Visualization",
+                        "techniques": [
+                                "Mapbox GL JS",
+                                "3D Globe",
+                                "GeoJSON"
+                        ]
                 },
                 {
-                    number: 2,
-                    title: 'UI Hybrid 2 (Modular)',
-                    description: 'Themed component with professional file organization',
-                    path: 'src_group/ui_hybrid_2/index.html',
-                    type: 'Modular',
-                    techniques: ['File Organization', 'Best Practices']
+                        "number": 2,
+                        "title": "Global Temperature Anomaly Heatmap - Mapbox Globe",
+                        "description": "Interactive demo",
+                        "path": "mapbox_test/mapbox_globe_2/index.html",
+                        "type": "Globe Visualization",
+                        "techniques": [
+                                "Mapbox GL JS",
+                                "3D Globe",
+                                "GeoJSON"
+                        ]
                 },
                 {
-                    number: 3,
-                    title: 'UI Hybrid 3 (Modular)',
-                    description: 'Multi-functional component with clean architecture',
-                    path: 'src_group/ui_hybrid_3/index.html',
-                    type: 'Modular',
-                    techniques: ['Clean Code', 'Maintainability']
+                        "number": 3,
+                        "title": "Globe Visualization 3: Global Economic Dashboard",
+                        "description": "Interactive demo",
+                        "path": "mapbox_test/mapbox_globe_3/index.html",
+                        "type": "Globe Visualization",
+                        "techniques": [
+                                "Mapbox GL JS",
+                                "3D Globe",
+                                "GeoJSON"
+                        ]
                 },
                 {
-                    number: 4,
-                    title: 'UI Hybrid 4 (Modular)',
-                    description: 'Advanced themed component with production-ready structure',
-                    path: 'src_group/ui_hybrid_4/index.html',
-                    type: 'Modular',
-                    techniques: ['Production Ready', 'Team Collaboration']
+                        "number": 4,
+                        "title": "Globe Visualization 4: Global Digital Infrastructure",
+                        "description": "Interactive demo",
+                        "path": "mapbox_test/mapbox_globe_4/index.html",
+                        "type": "Globe Visualization",
+                        "techniques": [
+                                "Mapbox GL JS",
+                                "3D Globe",
+                                "GeoJSON"
+                        ]
                 },
                 {
-                    number: 5,
-                    title: 'UI Hybrid 5 (Modular)',
-                    description: 'Sophisticated UI with separated concerns and scalable design',
-                    path: 'src_group/ui_hybrid_5/index.html',
-                    type: 'Modular',
-                    techniques: ['Scalability', 'Professional Architecture']
+                        "number": 5,
+                        "title": "Global Educational Institutions",
+                        "description": "Interactive demo",
+                        "path": "mapbox_test/mapbox_globe_5/index.html",
+                        "type": "Globe Visualization",
+                        "techniques": [
+                                "Mapbox GL JS",
+                                "3D Globe",
+                                "GeoJSON"
+                        ]
+                },
+                {
+                        "number": 6,
+                        "title": "Global University Rankings & Research",
+                        "description": "Interactive demo",
+                        "path": "mapbox_test/mapbox_globe_6/index.html",
+                        "type": "Globe Visualization",
+                        "techniques": [
+                                "Mapbox GL JS",
+                                "3D Globe",
+                                "GeoJSON"
+                        ]
+                },
+                {
+                        "number": 7,
+                        "title": "Global Online Education Growth Timeline (2010-2024)",
+                        "description": "Interactive demo",
+                        "path": "mapbox_test/mapbox_globe_7/index.html",
+                        "type": "Globe Visualization",
+                        "techniques": [
+                                "Mapbox GL JS",
+                                "3D Globe",
+                                "GeoJSON"
+                        ]
+                },
+                {
+                        "number": 8,
+                        "title": "Global School Infrastructure Clustering",
+                        "description": "Interactive demo",
+                        "path": "mapbox_test/mapbox_globe_8/index.html",
+                        "type": "Globe Visualization",
+                        "techniques": [
+                                "Mapbox GL JS",
+                                "3D Globe",
+                                "GeoJSON"
+                        ]
+                },
+                {
+                        "number": 9,
+                        "title": "Global Educational Funding & Teacher Training",
+                        "description": "Interactive demo",
+                        "path": "mapbox_test/mapbox_globe_9/index.html",
+                        "type": "Globe Visualization",
+                        "techniques": [
+                                "Mapbox GL JS",
+                                "3D Globe",
+                                "GeoJSON"
+                        ]
                 }
-            ]
-        };
+        ],
+        "claudeDevTools": [
+                {
+                        "number": 1,
+                        "title": "Transcript Loader",
+                        "description": "Interactive demo",
+                        "path": "claude_code_devtools/claude_devtool_1.html",
+                        "type": "DevTool",
+                        "techniques": [
+                                "Developer Tools",
+                                "Web APIs"
+                        ]
+                },
+                {
+                        "number": 2,
+                        "title": "Session Cache Manager",
+                        "description": "Interactive demo",
+                        "path": "claude_code_devtools/claude_devtool_2.html",
+                        "type": "DevTool",
+                        "techniques": [
+                                "Developer Tools",
+                                "Web APIs"
+                        ]
+                },
+                {
+                        "number": 3,
+                        "title": "Session Timeline Visualizer",
+                        "description": "Interactive demo",
+                        "path": "claude_code_devtools/claude_devtool_3.html",
+                        "type": "DevTool",
+                        "techniques": [
+                                "Developer Tools",
+                                "Web APIs"
+                        ]
+                },
+                {
+                        "number": 4,
+                        "title": "Dashboard Layout Tool",
+                        "description": "Interactive demo",
+                        "path": "claude_code_devtools/claude_devtool_4.html",
+                        "type": "DevTool",
+                        "techniques": [
+                                "Developer Tools",
+                                "Web APIs"
+                        ]
+                },
+                {
+                        "number": 5,
+                        "title": "Tool Usage Chart",
+                        "description": "Interactive demo",
+                        "path": "claude_code_devtools/claude_devtool_5.html",
+                        "type": "DevTool",
+                        "techniques": [
+                                "Developer Tools",
+                                "Web APIs"
+                        ]
+                },
+                {
+                        "number": 6,
+                        "title": "Advanced Transcript Search",
+                        "description": "Interactive demo",
+                        "path": "claude_code_devtools/claude_devtool_6.html",
+                        "type": "DevTool",
+                        "techniques": [
+                                "Developer Tools",
+                                "Web APIs"
+                        ]
+                },
+                {
+                        "number": 7,
+                        "title": "Analytics Dashboard",
+                        "description": "Interactive demo",
+                        "path": "claude_code_devtools/claude_devtool_7.html",
+                        "type": "DevTool",
+                        "techniques": [
+                                "Developer Tools",
+                                "Web APIs"
+                        ]
+                },
+                {
+                        "number": 8,
+                        "title": "Advanced Pattern Search",
+                        "description": "Interactive demo",
+                        "path": "claude_code_devtools/claude_devtool_8.html",
+                        "type": "DevTool",
+                        "techniques": [
+                                "Developer Tools",
+                                "Web APIs"
+                        ]
+                }
+        ],
+        "uiSingle": [
+                {
+                        "number": 1,
+                        "title": "UI Hybrid 1",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_1.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 2,
+                        "title": "UI Hybrid 2",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_10.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 3,
+                        "title": "UI Hybrid 3",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_11.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 4,
+                        "title": "UI Hybrid 4",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_12.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 5,
+                        "title": "UI Hybrid 5",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_13.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 6,
+                        "title": "UI Hybrid 6",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_14.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 7,
+                        "title": "UI Hybrid 7",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_15.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 8,
+                        "title": "UI Hybrid 8",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_16.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 9,
+                        "title": "UI Hybrid 9",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_17.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 10,
+                        "title": "UI Hybrid 10",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_18.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 11,
+                        "title": "UI Hybrid 11",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_19.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 12,
+                        "title": "UI Hybrid 12",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_2.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 13,
+                        "title": "UI Hybrid 13",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_20.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 14,
+                        "title": "UI Hybrid 14",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_21.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 15,
+                        "title": "UI Hybrid 15",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_22.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 16,
+                        "title": "UI Hybrid 16",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_23.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 17,
+                        "title": "UI Hybrid 17",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_24.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 18,
+                        "title": "UI Hybrid 18",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_25.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 19,
+                        "title": "UI Hybrid 19",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_26.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 20,
+                        "title": "UI Hybrid 20",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_27.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 21,
+                        "title": "UI Hybrid 21",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_28.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 22,
+                        "title": "UI Hybrid 22",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_29.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 23,
+                        "title": "UI Hybrid 23",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_3.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 24,
+                        "title": "UI Hybrid 24",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_30.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 25,
+                        "title": "UI Hybrid 25",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_31.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 26,
+                        "title": "UI Hybrid 26",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_32.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 27,
+                        "title": "UI Hybrid 27",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_33.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 28,
+                        "title": "UI Hybrid 28",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_34.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 29,
+                        "title": "UI Hybrid 29",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_35.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 30,
+                        "title": "UI Hybrid 30",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_4.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 31,
+                        "title": "UI Hybrid 31",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_5.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 32,
+                        "title": "UI Hybrid 32",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_6.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 33,
+                        "title": "UI Hybrid 33",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_7.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 34,
+                        "title": "UI Hybrid 34",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_8.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 35,
+                        "title": "UI Hybrid 35",
+                        "description": "Themed hybrid UI component combining multiple interface elements",
+                        "path": "src/ui_hybrid_9.html",
+                        "type": "Single File",
+                        "techniques": [
+                                "Themed Design",
+                                "Hybrid Components"
+                        ]
+                },
+                {
+                        "number": 36,
+                        "title": "UI Hybrid 1 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_1.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 37,
+                        "title": "UI Hybrid 2 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_10.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 38,
+                        "title": "UI Hybrid 3 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_11.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 39,
+                        "title": "UI Hybrid 4 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_12.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 40,
+                        "title": "UI Hybrid 5 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_13.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 41,
+                        "title": "UI Hybrid 6 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_14.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 42,
+                        "title": "UI Hybrid 7 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_15.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 43,
+                        "title": "UI Hybrid 8 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_16.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 44,
+                        "title": "UI Hybrid 9 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_17.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 45,
+                        "title": "UI Hybrid 10 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_18.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 46,
+                        "title": "UI Hybrid 11 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_19.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 47,
+                        "title": "UI Hybrid 12 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_2.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 48,
+                        "title": "UI Hybrid 13 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_20.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 49,
+                        "title": "UI Hybrid 14 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_21.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 50,
+                        "title": "UI Hybrid 15 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_22.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 51,
+                        "title": "UI Hybrid 16 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_23.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 52,
+                        "title": "UI Hybrid 17 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_24.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 53,
+                        "title": "UI Hybrid 18 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_25.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 54,
+                        "title": "UI Hybrid 19 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_3.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 55,
+                        "title": "UI Hybrid 20 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_4.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 56,
+                        "title": "UI Hybrid 21 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_5.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 57,
+                        "title": "UI Hybrid 22 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_6.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 58,
+                        "title": "UI Hybrid 23 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_7.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 59,
+                        "title": "UI Hybrid 24 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_8.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                },
+                {
+                        "number": 60,
+                        "title": "UI Hybrid 25 (Infinite)",
+                        "description": "Infinite mode generated themed component",
+                        "path": "src_infinite/ui_hybrid_9.html",
+                        "type": "Single File (Infinite)",
+                        "techniques": [
+                                "Infinite Generation",
+                                "Progressive Complexity"
+                        ]
+                }
+        ],
+        "uiModular": [
+                {
+                        "number": 1,
+                        "title": "UI Hybrid 1 (Modular)",
+                        "description": "Professional 3-file architecture with separated HTML, CSS, and JavaScript",
+                        "path": "src_group/ui_hybrid_1/index.html",
+                        "type": "Modular",
+                        "techniques": [
+                                "Separation of Concerns",
+                                "Modular Architecture"
+                        ]
+                },
+                {
+                        "number": 2,
+                        "title": "UI Hybrid 2 (Modular)",
+                        "description": "Professional 3-file architecture with separated HTML, CSS, and JavaScript",
+                        "path": "src_group/ui_hybrid_2/index.html",
+                        "type": "Modular",
+                        "techniques": [
+                                "Separation of Concerns",
+                                "Modular Architecture"
+                        ]
+                },
+                {
+                        "number": 3,
+                        "title": "UI Hybrid 3 (Modular)",
+                        "description": "Professional 3-file architecture with separated HTML, CSS, and JavaScript",
+                        "path": "src_group/ui_hybrid_3/index.html",
+                        "type": "Modular",
+                        "techniques": [
+                                "Separation of Concerns",
+                                "Modular Architecture"
+                        ]
+                },
+                {
+                        "number": 4,
+                        "title": "UI Hybrid 4 (Modular)",
+                        "description": "Professional 3-file architecture with separated HTML, CSS, and JavaScript",
+                        "path": "src_group/ui_hybrid_4/index.html",
+                        "type": "Modular",
+                        "techniques": [
+                                "Separation of Concerns",
+                                "Modular Architecture"
+                        ]
+                },
+                {
+                        "number": 5,
+                        "title": "UI Hybrid 5 (Modular)",
+                        "description": "Professional 3-file architecture with separated HTML, CSS, and JavaScript",
+                        "path": "src_group/ui_hybrid_5/index.html",
+                        "type": "Modular",
+                        "techniques": [
+                                "Separation of Concerns",
+                                "Modular Architecture"
+                        ]
+                }
+        ]
+};
 
         // Generate UI Single File demos (src/ and src_infinite/)
         for (let i = 1; i <= 35; i++) {
@@ -615,7 +1652,7 @@
                     </div>
                     <div class="demo-footer">
                         <span class="demo-type">${demo.type}</span>
-                        <a href="${demo.path}" class="demo-link" target="_blank">
+                        <a href="${demo.path}" class="demo-link">
                             View Demo →
                         </a>
                     </div>
@@ -626,6 +1663,8 @@
         // Initialize grids
         document.getElementById('threejs-grid').innerHTML = demos.threejs.map(d => renderDemoCard(d, 'threejs')).join('');
         document.getElementById('sdg-grid').innerHTML = demos.sdg.map(d => renderDemoCard(d, 'sdg')).join('');
+        document.getElementById('mapbox-grid').innerHTML = demos.mapbox.map(d => renderDemoCard(d, 'mapbox')).join('');
+        document.getElementById('devtools-grid').innerHTML = demos.claudeDevTools.map(d => renderDemoCard(d, 'claudeDevTools')).join('');
         document.getElementById('ui-single-grid').innerHTML = demos.uiSingle.map(d => renderDemoCard(d, 'ui-single')).join('');
         document.getElementById('ui-modular-grid').innerHTML = demos.uiModular.map(d => renderDemoCard(d, 'ui-modular')).join('');
 
@@ -672,13 +1711,13 @@
             card.addEventListener('click', (e) => {
                 if (!e.target.classList.contains('demo-link')) {
                     const link = card.querySelector('.demo-link');
-                    window.open(link.href, '_blank');
+                    window.location.href = link.href;
                 }
             });
         });
 
         // Update stats
-        document.getElementById('totalDemos').textContent = demos.threejs.length + demos.sdg.length + demos.uiSingle.length + demos.uiModular.length;
+        document.getElementById('totalDemos').textContent = demos.threejs.length + demos.sdg.length + demos.mapbox.length + demos.claudeDevTools.length + demos.uiSingle.length + demos.uiModular.length;
         document.getElementById('threejsCount').textContent = demos.threejs.length;
         document.getElementById('uiCount').textContent = demos.uiSingle.length + demos.uiModular.length;
     </script>
