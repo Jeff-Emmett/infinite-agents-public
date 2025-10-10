@@ -1,0 +1,9 @@
+[submodule "ai_docs/claude-code-search"]
+	path = ai_docs/claude-code-search
+	url = git@github.com:LinuxIsCool/claude-code-search.git
+[submodule "ai_docs/sdg-network-modelling"]
+	path = ai_docs/sdg-network-modelling
+	url = git@github.com:LinuxIsCool/sdg-network-modelling.git
+[submodule "ai_docs/three.js"]
+	path = ai_docs/three.js
+	url = git@github.com:mrdoob/three.js.git
