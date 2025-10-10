@@ -1,7 +1,7 @@
 import { temperatureData } from './data/temperature-data.js';
 
 // IMPORTANT: Replace with your Mapbox token
-mapboxgl.accessToken = 'pk.eyJ1IjoiZXhhbXBsZXVzZXIiLCJhIjoiY2tjZXhhbXBsZTEyMyJ9.example_token_replace_this';
+mapboxgl.accessToken = 'pk.eyJ1IjoibGludXhpc2Nvb2wiLCJhIjoiY2w3ajM1MnliMDV4NDNvb2J5c3V5dzRxZyJ9.wJukH5hVSiO74GM_VSJR3Q';
 
 // Initialize map with globe projection
 const map = new mapboxgl.Map({

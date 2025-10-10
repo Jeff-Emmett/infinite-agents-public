@@ -3,7 +3,7 @@
 
 // Note: Replace with your own Mapbox access token
 // Get a free token at https://account.mapbox.com/
-mapboxgl.accessToken = 'pk.eyJ1IjoiZXhhbXBsZSIsImEiOiJjbGV4YW1wbGUifQ.example_token_replace_with_yours';
+mapboxgl.accessToken = 'pk.eyJ1IjoibGludXhpc2Nvb2wiLCJhIjoiY2w3ajM1MnliMDV4NDNvb2J5c3V5dzRxZyJ9.wJukH5hVSiO74GM_VSJR3Q';
 
 // Initialize map with globe projection
 const map = new mapboxgl.Map({

@@ -1,7 +1,7 @@
 import { economicData } from './data/economic-data.js';
 
 // Mapbox access token
-mapboxgl.accessToken = 'pk.eyJ1IjoieW91ci11c2VybmFtZSIsImEiOiJjbHh4eHh4eHgifQ.xxxxxxxxxxxxxx';
+mapboxgl.accessToken = 'pk.eyJ1IjoibGludXhpc2Nvb2wiLCJhIjoiY2w3ajM1MnliMDV4NDNvb2J5c3V5dzRxZyJ9.wJukH5hVSiO74GM_VSJR3Q';
 
 // Initialize map with globe projection
 const map = new mapboxgl.Map({

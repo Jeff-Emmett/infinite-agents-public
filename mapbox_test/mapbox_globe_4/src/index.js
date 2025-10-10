@@ -2,7 +2,7 @@ import { countriesData, getColorByPenetration, getRegionColor } from './data/cou
 import { citiesData, getCityRadius, getCityColor, getConnections } from './data/cities-data.js';
 
 // Mapbox access token
-mapboxgl.accessToken = 'pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4NXVycTA2emYycXBndHRqcmZ3N3gifQ.rJcFIG214AriISLbB6B5aw';
+mapboxgl.accessToken = 'pk.eyJ1IjoibGludXhpc2Nvb2wiLCJhIjoiY2w3ajM1MnliMDV4NDNvb2J5c3V5dzRxZyJ9.wJukH5hVSiO74GM_VSJR3Q';
 
 // Initialize map with globe projection
 const map = new mapboxgl.Map({
