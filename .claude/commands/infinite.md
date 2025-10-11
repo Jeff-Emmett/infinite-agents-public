@@ -178,4 +178,87 @@ Before beginning generation, engage in extended thinking about:
 - Managing context window limits across the entire system
 - Maintaining specification compliance across all parallel outputs
 
-Begin execution with deep analysis of these parallel coordination challenges and proceed systematically through each phase, leveraging Sub Agents for maximum creative output and efficiency.
+**PHASE 6: DASHBOARD & SCREENSHOT GENERATION**
+
+After all iterations are complete, automatically update the dashboard and generate screenshots:
+
+**Step 1: Update Dashboard Index**
+```bash
+python3 generate_index.py
+```
+
+**What this does:**
+- Scans all demo directories for new files
+- Updates the `demos` object in `index.html`
+- Updates category counts and statistics
+- Preserves all styling and functionality
+
+**Step 2: Generate Screenshots for New Demos**
+
+Determine the category from `output_dir`:
+- `threejs_viz` → `npm run screenshots:threejs`
+- `sdg_viz` → `npm run screenshots:sdg`
+- `d3_test` → `npm run screenshots:d3`
+- `mapbox_test` → `npm run screenshots:mapbox`
+- `claude_code_devtools` → `npm run screenshots:devtools`
+- `src` or `src_infinite` or `src_group` → `npm run screenshots:ui`
+
+**Execution:**
+```bash
+# Run appropriate screenshot command based on output_dir
+npm run screenshots:[category]
+```
+
+**What this does:**
+- Launches Playwright headless browser
+- Captures 1920x1080 viewport screenshots
+- Saves to `screenshots/` directory with correct naming
+- Each screenshot takes ~2-4 seconds depending on complexity
+- Automatically handles rendering delays for WebGL/D3/animations
+
+**Step 3: Report Completion**
+
+Provide summary to user:
+```
+✅ Generation Complete!
+
+Demos Created: [count] new iterations in [output_dir]
+Dashboard Updated: index.html refreshed with new demos
+Screenshots Generated: [count] screenshots captured
+
+View your demos:
+- Dashboard: http://localhost:8889/
+- Latest demo: [path to latest iteration]
+
+Total demos in project: [total count]
+```
+
+**Screenshot Generation Details:**
+
+**Important notes:**
+- Requires HTTP server running on port 8889
+- Uses Playwright headless Chromium browser
+- Automatically detects category from output_dir path
+- Only generates screenshots for new demos (existing screenshots preserved)
+- Screenshot naming: path/to/file.html → path_to_file.html.png
+
+**Error Handling:**
+- If server not running: Inform user to start `python3 -m http.server 8889`
+- If Playwright not installed: Skip screenshots, inform user to run `npm install`
+- If npm not available: Skip screenshots, continue with dashboard update only
+
+**Performance:**
+- Dashboard update: <1 second
+- Screenshot generation: ~2-4 seconds per demo
+- Example: 5 new demos = ~10-20 seconds total
+
+**Optional: Skip Screenshots**
+
+If you want to skip screenshot generation (for speed), only run:
+```bash
+python3 generate_index.py
+```
+
+This updates the dashboard with emoji placeholders for the new demos.
+
+Begin execution with deep analysis of these parallel coordination challenges and proceed systematically through each phase, leveraging Sub Agents for maximum creative output and efficiency. After all generations complete, automatically update the dashboard and generate screenshots to make the new demos immediately visible.

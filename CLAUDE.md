@@ -14,38 +14,38 @@ This is an experimental project demonstrating the Infinite Agentic Loop pattern 
 claude
 ```
 
-Then use the `/project:infinite` slash command with these variants:
+Then use the `/infinite` slash command with these variants:
 
 ```bash
 # Single generation
-/project:infinite specs/invent_new_ui_v3.md src 1
+/infinite specs/invent_new_ui_v3.md src 1
 
 # Small batch (5 iterations)
-/project:infinite specs/invent_new_ui_v3.md src_new 5
+/infinite specs/invent_new_ui_v3.md src_new 5
 
 # Large batch (20 iterations)
-/project:infinite specs/invent_new_ui_v3.md src_new 20
+/infinite specs/invent_new_ui_v3.md src_new 20
 
 # Infinite mode (continuous generation)
-/project:infinite specs/invent_new_ui_v3.md infinite_src_new/ infinite
+/infinite specs/invent_new_ui_v3.md infinite_src_new/ infinite
 ```
 
 ### Running the Web-Enhanced Infinite Loop (NEW!)
 
-The `/project:infinite-web` command adds progressive web-based learning where each iteration fetches and learns from web resources:
+The `/infinite-web` command adds progressive web-based learning where each iteration fetches and learns from web resources:
 
 ```bash
 # Single D3 visualization with web learning
-/project:infinite-web specs/d3_visualization_progressive.md d3_viz 1
+/infinite-web specs/d3_visualization_progressive.md d3_viz 1
 
 # Batch of 5 with different web sources
-/project:infinite-web specs/d3_visualization_progressive.md d3_viz 5
+/infinite-web specs/d3_visualization_progressive.md d3_viz 5
 
 # Progressive learning (20 iterations from foundation → expert)
-/project:infinite-web specs/d3_visualization_progressive.md d3_viz 20 specs/d3_url_strategy.json
+/infinite-web specs/d3_visualization_progressive.md d3_viz 20 specs/d3_url_strategy.json
 
 # Infinite mode - continuous learning until context limits
-/project:infinite-web specs/d3_visualization_progressive.md d3_viz infinite specs/d3_url_strategy.json
+/infinite-web specs/d3_visualization_progressive.md d3_viz infinite specs/d3_url_strategy.json
 ```
 
 **Key Enhancement:** Each iteration fetches a web URL, learns specific techniques, and applies them to create progressively sophisticated outputs. See [WEB_ENHANCED_GUIDE.md](WEB_ENHANCED_GUIDE.md) for details.
@@ -56,16 +56,16 @@ Generate progressive SDG (Sustainable Development Goals) network visualizations 
 
 ```bash
 # Single SDG network visualization
-/project:infinite-web specs/sdg_network_progressive.md sdg_viz 1
+/infinite-web specs/sdg_network_progressive.md sdg_viz 1
 
 # Small batch (5 iterations, different APIs)
-/project:infinite-web specs/sdg_network_progressive.md sdg_viz 5
+/infinite-web specs/sdg_network_progressive.md sdg_viz 5
 
 # Medium batch with progressive techniques
-/project:infinite-web specs/sdg_network_progressive.md sdg_viz 12 specs/sdg_network_url_strategy.json
+/infinite-web specs/sdg_network_progressive.md sdg_viz 12 specs/sdg_network_url_strategy.json
 
 # Infinite mode - continuous API discovery and visualization improvement
-/project:infinite-web specs/sdg_network_progressive.md sdg_viz infinite specs/sdg_network_url_strategy.json
+/infinite-web specs/sdg_network_progressive.md sdg_viz infinite specs/sdg_network_url_strategy.json
 ```
 
 **Key Features:**
@@ -100,14 +100,14 @@ The project uses Claude Code's custom commands feature:
 ### Multi-Agent Orchestration Pattern
 Both infinite commands implement sophisticated parallel agent coordination:
 
-**Original Pattern (`/project:infinite`):**
+**Original Pattern (`/infinite`):**
 1. **Specification Analysis** - Deeply understands the spec requirements
 2. **Directory Reconnaissance** - Analyzes existing iterations to maintain uniqueness
 3. **Parallel Sub-Agent Deployment** - Launches multiple agents with distinct creative directions
 4. **Wave-Based Generation** - For infinite mode, manages successive agent waves
 5. **Context Management** - Optimizes context usage across all agents
 
-**Web-Enhanced Pattern (`/project:infinite-web` - NEW!):**
+**Web-Enhanced Pattern (`/infinite-web` - NEW!):**
 1. **Initial Web Priming** - Fetches foundational web resources to build knowledge base
 2. **Specification + Web Context Analysis** - Understands spec with web knowledge integration
 3. **URL Strategy Planning** - Maps iterations to progressive difficulty URLs
@@ -123,8 +123,8 @@ Both infinite commands implement sophisticated parallel agent coordination:
 - `legacy/` - Previous iteration attempts and experiments
 
 **Web-Enhanced Loop Outputs (NEW!):**
-- `d3_viz/` - D3 visualizations with progressive web learning (create with `/project:infinite-web`)
-- `sdg_viz/` - SDG network visualizations with API discovery (create with `/project:infinite-web`)
+- `d3_viz/` - D3 visualizations with progressive web learning (create with `/infinite-web`)
+- `sdg_viz/` - SDG network visualizations with API discovery (create with `/infinite-web`)
 - Each output file documents its web source, API sources, and learning application
 
 **Reference Projects:**
