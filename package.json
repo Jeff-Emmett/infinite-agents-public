@@ -1,0 +1,32 @@
+{
+  "name": "infinite-agents",
+  "version": "1.0.0",
+  "description": "Web-Enhanced Infinite Agentic Loop Pattern with AI-generated demos",
+  "main": "generate_index.py",
+  "scripts": {
+    "screenshots": "node generate_screenshots.js",
+    "screenshots:threejs": "node generate_screenshots.js --category=threejs",
+    "screenshots:sdg": "node generate_screenshots.js --category=sdg",
+    "screenshots:d3": "node generate_screenshots.js --category=d3",
+    "screenshots:mapbox": "node generate_screenshots.js --category=mapbox",
+    "screenshots:devtools": "node generate_screenshots.js --category=claudeDevTools",
+    "screenshots:ui": "node generate_screenshots.js --category=uiSingle",
+    "screenshots:variants": "node generate_screenshots.js --category=infiniteVariants",
+    "server": "python3 -m http.server 8889",
+    "dashboard": "python3 generate_index.py"
+  },
+  "keywords": [
+    "ai",
+    "agents",
+    "visualization",
+    "demos"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "^1.40.0"
+  },
+  "dependencies": {
+    "glob": "^10.3.10"
+  }
+}

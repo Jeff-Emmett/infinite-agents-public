@@ -2,6 +2,9 @@
 <!-- Auto-generated: 2025-10-09 18:45:46 by generate_index.py -->
 <!-- Auto-generated: 2025-10-09 18:56:45 by generate_index.py -->
 <!-- Auto-generated: 2025-10-09 19:49:20 by generate_index.py -->
+<!-- Auto-generated: 2025-10-10 16:28:22 by generate_index.py -->
+<!-- Auto-generated: 2025-10-10 17:56:39 by generate_index.py -->
+<!-- Auto-generated: 2025-10-10 18:00:44 by generate_index.py -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -242,6 +245,81 @@
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
         }
 
+        /* Screenshot Preview in Card */
+        .demo-screenshot {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .demo-screenshot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .demo-card:hover .demo-screenshot img {
+            transform: scale(1.05);
+        }
+
+        .demo-screenshot-placeholder {
+            color: white;
+            font-size: 4rem;
+            opacity: 0.5;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .demo-screenshot-placeholder-text {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .demo-screenshot-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+            pointer-events: none;
+        }
+
+        .demo-card:hover .demo-screenshot-overlay {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .demo-screenshot-overlay span {
+            background: white;
+            color: var(--primary);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .demo-card:hover .demo-screenshot-overlay span {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
         .demo-card::before {
             content: '';
             position: absolute;
@@ -358,6 +436,7 @@
         .hidden {
             display: none !important;
         }
+
     </style>
 </head>
 <body>
@@ -375,15 +454,15 @@
         <!-- Statistics -->
         <div class="stats-bar">
             <div class="stat-card">
-                <div class="stat-number" id="totalDemos">107</div>
+                <div class="stat-number" id="totalDemos">142</div>
                 <div class="stat-label">Total Demos</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number">7</div>
+                <div class="stat-number">8</div>
                 <div class="stat-label">Categories</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number" id="threejsCount">5</div>
+                <div class="stat-number" id="threejsCount">10</div>
                 <div class="stat-label">Three.js 3D</div>
             </div>
             <div class="stat-card">
@@ -406,6 +485,7 @@
                 <button class="filter-btn" data-filter="claudeDevTools">Claude DevTools</button>
                 <button class="filter-btn" data-filter="ui-single">UI Hybrid (Single File)</button>
                 <button class="filter-btn" data-filter="ui-modular">UI Hybrid (Modular)</button>
+                <button class="filter-btn" data-filter="infiniteVariants">Infinite Variants</button>
             </div>
         </div>
 
@@ -417,7 +497,7 @@
                     <h2>Three.js 3D Visualizations</h2>
                     <p>Progressive WebGL/WebGPU visualizations with foundation → expert learning path</p>
                 </div>
-                <div class="category-count">5 demos</div>
+                <div class="category-count">10 demos</div>
             </div>
             <div class="demo-grid" id="threejs-grid"></div>
         </div>
@@ -500,6 +580,19 @@
             <div class="demo-grid" id="ui-modular-grid"></div>
         </div>
 
+        <!-- Infinite Variants Category -->
+        <div class="category-section" data-category="infiniteVariants">
+            <div class="category-header">
+                <div class="category-icon">🔄</div>
+                <div class="category-title">
+                    <h2>Infinite Loop Variants</h2>
+                    <p>7 self-contained infinite loop repositories testing different architectural innovations</p>
+                </div>
+                <div class="category-count">30 demos</div>
+            </div>
+            <div class="demo-grid" id="infinite-variants-grid"></div>
+        </div>
+
         <footer>
             <p><strong>Infinite Agents</strong> - Web-Enhanced Infinite Agentic Loop Pattern</p>
             <p>Generated with parallel AI agents using progressive learning from web sources</p>
@@ -525,6 +618,14 @@
                 },
                 {
                         "number": 2,
+                        "title": "Cosmic Bloom Garden",
+                        "description": "Post-Processing with UnrealBloomPass",
+                        "path": "threejs_viz/threejs_viz_10.html",
+                        "type": "Foundation",
+                        "techniques": []
+                },
+                {
+                        "number": 3,
                         "title": "Animated Lighting",
                         "description": "Dynamic lighting with moving light sources",
                         "path": "threejs_viz/threejs_viz_2.html",
@@ -532,7 +633,7 @@
                         "techniques": []
                 },
                 {
-                        "number": 3,
+                        "number": 4,
                         "title": "Three.js Particle Universe",
                         "description": "Technique: GPU-accelerated particle system",
                         "path": "threejs_viz/threejs_viz_3.html",
@@ -540,7 +641,7 @@
                         "techniques": []
                 },
                 {
-                        "number": 4,
+                        "number": 5,
                         "title": "Material Gallery",
                         "description": "Comparing Three.js material types",
                         "path": "threejs_viz/threejs_viz_4.html",
@@ -548,11 +649,43 @@
                         "techniques": []
                 },
                 {
-                        "number": 5,
+                        "number": 6,
                         "title": "Three.js Visualization 5: Geometry Morphing",
                         "description": "Dynamic geometry transformation and scaling",
                         "path": "threejs_viz/threejs_viz_5.html",
-                        "type": "Foundation",
+                        "type": "Intermediate",
+                        "techniques": []
+                },
+                {
+                        "number": 7,
+                        "title": "Texture Mapping & Filter Comparison",
+                        "description": "TextureLoader, minFilter, magFilter comparison",
+                        "path": "threejs_viz/threejs_viz_6.html",
+                        "type": "Intermediate",
+                        "techniques": []
+                },
+                {
+                        "number": 8,
+                        "title": "Interactive Crystal Garden",
+                        "description": "OrbitControls for immersive 3D exploration",
+                        "path": "threejs_viz/threejs_viz_7.html",
+                        "type": "Intermediate",
+                        "techniques": []
+                },
+                {
+                        "number": 9,
+                        "title": "Particle Wave System",
+                        "description": "BufferGeometry with Points for dynamic particle waves",
+                        "path": "threejs_viz/threejs_viz_8.html",
+                        "type": "Intermediate",
+                        "techniques": []
+                },
+                {
+                        "number": 10,
+                        "title": "Geometry Gallery",
+                        "description": "Multiple advanced geometries with varied materials",
+                        "path": "threejs_viz/threejs_viz_9.html",
+                        "type": "Intermediate",
                         "techniques": []
                 }
         ],
@@ -1701,6 +1834,338 @@
                                 "Modular Architecture"
                         ]
                 }
+        ],
+        "infiniteVariants": [
+                {
+                        "number": 1,
+                        "title": "Climate Temperature Network - Global Station Correlations",
+                        "description": "[Variant 1: Pattern Synthesis] Interactive force-directed graph showing temperature correlation networks across global weather stations",
+                        "path": "infinite_variants/infinite_variant_1/test_output/visualization_1.html",
+                        "type": "Pattern Synthesis",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Pattern Synthesis"
+                        ]
+                },
+                {
+                        "number": 2,
+                        "title": "SDG Progress Dashboard - Animated Timeline",
+                        "description": "[Variant 1: Pattern Synthesis] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_1/test_output/visualization_2.html",
+                        "type": "Pattern Synthesis",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Pattern Synthesis"
+                        ]
+                },
+                {
+                        "number": 3,
+                        "title": "Music Genre Galaxy - Interactive Scatter Plot",
+                        "description": "[Variant 1: Pattern Synthesis] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_1/test_output/visualization_3.html",
+                        "type": "Pattern Synthesis",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Pattern Synthesis"
+                        ]
+                },
+                {
+                        "number": 4,
+                        "title": "Algorithm Complexity Tree - Hierarchical Visualization",
+                        "description": "[Variant 1: Pattern Synthesis] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_1/test_output/visualization_4.html",
+                        "type": "Pattern Synthesis",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Pattern Synthesis"
+                        ]
+                },
+                {
+                        "number": 5,
+                        "title": "Historical Trade Routes - Geographic Map Visualization",
+                        "description": "[Variant 1: Pattern Synthesis] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_1/test_output/visualization_5.html",
+                        "type": "Pattern Synthesis",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Pattern Synthesis"
+                        ]
+                },
+                {
+                        "number": 6,
+                        "title": "Sales Trends Dashboard - Iteration 01",
+                        "description": "[Variant 2: Utility Commands] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_2/test_output/dashboard_iteration_01_sales_trends.html",
+                        "type": "Utility Commands",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Utility Commands"
+                        ]
+                },
+                {
+                        "number": 7,
+                        "title": "Social Network Graph - Iteration 02",
+                        "description": "[Variant 2: Utility Commands] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_2/test_output/dashboard_iteration_02_network_graph.html",
+                        "type": "Utility Commands",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Utility Commands"
+                        ]
+                },
+                {
+                        "number": 8,
+                        "title": "Geographic Sales Heatmap - Iteration 03",
+                        "description": "[Variant 2: Utility Commands] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_2/test_output/dashboard_iteration_03_geographic_heatmap.html",
+                        "type": "Utility Commands",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Utility Commands"
+                        ]
+                },
+                {
+                        "number": 9,
+                        "title": "Multi-Line Time Series - Iteration 04",
+                        "description": "[Variant 2: Utility Commands] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_2/test_output/dashboard_iteration_04_time_series_comparison.html",
+                        "type": "Utility Commands",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Utility Commands"
+                        ]
+                },
+                {
+                        "number": 10,
+                        "title": "Budget Allocation Treemap - Iteration 05",
+                        "description": "[Variant 2: Utility Commands] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_2/test_output/dashboard_iteration_05_hierarchical_treemap.html",
+                        "type": "Utility Commands",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Utility Commands"
+                        ]
+                },
+                {
+                        "number": 11,
+                        "title": "Abstract Flow Visualization - Iteration 4",
+                        "description": "[Variant 3: Pluggable Templates] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_3/test_output/viz_abstract_004.html",
+                        "type": "Pluggable Templates",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Pluggable Templates"
+                        ]
+                },
+                {
+                        "number": 12,
+                        "title": "Data Metrics Visualization - Iteration 3",
+                        "description": "[Variant 3: Pluggable Templates] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_3/test_output/viz_datadriven_003.html",
+                        "type": "Pluggable Templates",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Pluggable Templates"
+                        ]
+                },
+                {
+                        "number": 13,
+                        "title": "Geometric Patterns Visualization - Iteration 1",
+                        "description": "[Variant 3: Pluggable Templates] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_3/test_output/viz_geometric_001.html",
+                        "type": "Pluggable Templates",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Pluggable Templates"
+                        ]
+                },
+                {
+                        "number": 14,
+                        "title": "Interactive Network Visualization - Iteration 5",
+                        "description": "[Variant 3: Pluggable Templates] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_3/test_output/viz_interactive_005.html",
+                        "type": "Pluggable Templates",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Pluggable Templates"
+                        ]
+                },
+                {
+                        "number": 15,
+                        "title": "Organic Growth Visualization - Iteration 2",
+                        "description": "[Variant 3: Pluggable Templates] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_3/test_output/viz_organic_002.html",
+                        "type": "Pluggable Templates",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Pluggable Templates"
+                        ]
+                },
+                {
+                        "number": 16,
+                        "title": "Climate Data Visualization",
+                        "description": "[Variant 4: Quality Evaluation] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_4/test_output/visualization_001_climate.html",
+                        "type": "Quality Evaluation",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Quality Evaluation"
+                        ]
+                },
+                {
+                        "number": 17,
+                        "title": "Cosmic Garden - Data Sonification",
+                        "description": "[Variant 4: Quality Evaluation] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_4/test_output/visualization_002_cosmic_garden.html",
+                        "type": "Quality Evaluation",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Quality Evaluation"
+                        ]
+                },
+                {
+                        "number": 18,
+                        "title": "Global Population Flow",
+                        "description": "[Variant 4: Quality Evaluation] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_4/test_output/visualization_003_population_flow.html",
+                        "type": "Quality Evaluation",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Quality Evaluation"
+                        ]
+                },
+                {
+                        "number": 19,
+                        "title": "Stock Chart",
+                        "description": "[Variant 4: Quality Evaluation] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_4/test_output/visualization_004_stocks.html",
+                        "type": "Quality Evaluation",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Quality Evaluation"
+                        ]
+                },
+                {
+                        "number": 20,
+                        "title": "Ocean Current Velocity Patterns - Interactive 3D Visualization",
+                        "description": "[Variant 4: Quality Evaluation] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_4/test_output/visualization_005_ocean_currents.html",
+                        "type": "Quality Evaluation",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Quality Evaluation"
+                        ]
+                },
+                {
+                        "number": 21,
+                        "title": "DNA Sequence Visualization",
+                        "description": "[Variant 5: Config-Driven] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_5/test_output/biology_dev_004.html",
+                        "type": "Config-Driven",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Config-Driven"
+                        ]
+                },
+                {
+                        "number": 22,
+                        "title": "Global Temperature Anomaly Visualization",
+                        "description": "[Variant 5: Config-Driven] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_5/test_output/climate_dev_001.html",
+                        "type": "Config-Driven",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Config-Driven"
+                        ]
+                },
+                {
+                        "number": 23,
+                        "title": "Stock Market Candlestick Chart",
+                        "description": "[Variant 5: Config-Driven] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_5/test_output/financial_dev_003.html",
+                        "type": "Config-Driven",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Config-Driven"
+                        ]
+                },
+                {
+                        "number": 24,
+                        "title": "World Population Density Map",
+                        "description": "[Variant 5: Config-Driven] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_5/test_output/geography_dev_005.html",
+                        "type": "Config-Driven",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Config-Driven"
+                        ]
+                },
+                {
+                        "number": 25,
+                        "title": "Social Network Force Graph",
+                        "description": "[Variant 5: Config-Driven] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_5/test_output/network_dev_002.html",
+                        "type": "Config-Driven",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "Config-Driven"
+                        ]
+                },
+                {
+                        "number": 26,
+                        "title": "Real-Time Weather Dashboard - Iteration 1",
+                        "description": "[Variant 6: State Management] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_6/test_output/visualization_1.html",
+                        "type": "State Management",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "State Management"
+                        ]
+                },
+                {
+                        "number": 27,
+                        "title": "Network Connection Graph - Iteration 2",
+                        "description": "[Variant 6: State Management] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_6/test_output/visualization_2.html",
+                        "type": "State Management",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "State Management"
+                        ]
+                },
+                {
+                        "number": 28,
+                        "title": "Interactive Line Chart with Brush - Iteration 3",
+                        "description": "[Variant 6: State Management] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_6/test_output/visualization_3.html",
+                        "type": "State Management",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "State Management"
+                        ]
+                },
+                {
+                        "number": 29,
+                        "title": "Hierarchical Tree Diagram - Iteration 4",
+                        "description": "[Variant 6: State Management] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_6/test_output/visualization_4.html",
+                        "type": "State Management",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "State Management"
+                        ]
+                },
+                {
+                        "number": 30,
+                        "title": "Animated Scatter Plot - Iteration 5",
+                        "description": "[Variant 6: State Management] Interactive demo",
+                        "path": "infinite_variants/infinite_variant_6/test_output/visualization_5.html",
+                        "type": "State Management",
+                        "techniques": [
+                                "Infinite Loop Variant",
+                                "State Management"
+                        ]
+                }
         ]
 };
 
@@ -1729,8 +2194,35 @@
 
         // Render demos
         function renderDemoCard(demo, category) {
+            const screenshotPath = `screenshots/${demo.path.replace(/\//g, '_').replace('.html', '.png')}`;
+
+            // Category emoji mapping
+            const categoryEmojis = {
+                'threejs': '🎨',
+                'sdg': '🌍',
+                'd3': '📊',
+                'mapbox': '🌐',
+                'claudeDevTools': '🛠️',
+                'ui-single': '✨',
+                'ui-modular': '🧩',
+                'infiniteVariants': '🔄'
+            };
+            const emoji = categoryEmojis[category] || '🖼️';
+
             return `
-                <div class="demo-card" data-category="${category}" data-title="${demo.title.toLowerCase()}" data-type="${demo.type.toLowerCase()}">
+                <div class="demo-card" data-category="${category}" data-title="${demo.title.toLowerCase()}" data-type="${demo.type.toLowerCase()}" data-path="${demo.path}">
+                    <div class="demo-screenshot" onclick="window.location.href='${demo.path}'">
+                        <img src="${screenshotPath}"
+                             alt="${demo.title} screenshot"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <div class="demo-screenshot-placeholder" style="display:none;">
+                            ${emoji}
+                            <div class="demo-screenshot-placeholder-text">Click to view</div>
+                        </div>
+                        <div class="demo-screenshot-overlay">
+                            <span>👁️ Click to view</span>
+                        </div>
+                    </div>
                     <div class="demo-header">
                         <span class="demo-number">#${demo.number}</span>
                         <h3 class="demo-title">${demo.title}</h3>
@@ -1754,6 +2246,7 @@
         document.getElementById('devtools-grid').innerHTML = demos.claudeDevTools.map(d => renderDemoCard(d, 'claudeDevTools')).join('');
         document.getElementById('ui-single-grid').innerHTML = demos.uiSingle.map(d => renderDemoCard(d, 'ui-single')).join('');
         document.getElementById('ui-modular-grid').innerHTML = demos.uiModular.map(d => renderDemoCard(d, 'ui-modular')).join('');
+        document.getElementById('infinite-variants-grid').innerHTML = demos.infiniteVariants.map(d => renderDemoCard(d, 'infiniteVariants')).join('');
 
         // Search functionality
         const searchInput = document.getElementById('searchInput');
@@ -1793,18 +2286,9 @@
             });
         });
 
-        // Add click handler to demo cards
-        document.querySelectorAll('.demo-card').forEach(card => {
-            card.addEventListener('click', (e) => {
-                if (!e.target.classList.contains('demo-link')) {
-                    const link = card.querySelector('.demo-link');
-                    window.location.href = link.href;
-                }
-            });
-        });
 
         // Update stats
-        document.getElementById('totalDemos').textContent = demos.threejs.length + demos.sdg.length + demos.d3.length + demos.mapbox.length + demos.claudeDevTools.length + demos.uiSingle.length + demos.uiModular.length;
+        document.getElementById('totalDemos').textContent = demos.threejs.length + demos.sdg.length + demos.d3.length + demos.mapbox.length + demos.claudeDevTools.length + demos.uiSingle.length + demos.uiModular.length + demos.infiniteVariants.length;
         document.getElementById('threejsCount').textContent = demos.threejs.length;
         document.getElementById('uiCount').textContent = demos.uiSingle.length + demos.uiModular.length;
     </script>

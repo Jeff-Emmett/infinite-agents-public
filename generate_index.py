@@ -89,7 +89,8 @@ def generate_demo_data():
         'mapbox': [],
         'claudeDevTools': [],
         'uiSingle': [],
-        'uiModular': []
+        'uiModular': [],
+        'infiniteVariants': []
     }
 
     # Scan Three.js demos
@@ -220,6 +221,47 @@ def generate_demo_data():
             'techniques': ['Separation of Concerns', 'Modular Architecture']
         })
 
+    # Scan Infinite Variants test outputs
+    if os.path.exists('infinite_variants'):
+        variant_dirs = sorted(Path('infinite_variants').glob('infinite_variant_*/test_output'))
+        for variant_dir in variant_dirs:
+            # Extract variant number
+            variant_match = re.search(r'infinite_variant_(\d+)', str(variant_dir))
+            variant_num = variant_match.group(1) if variant_match else '?'
+
+            # Variant names for better titles
+            variant_names = {
+                '1': 'Pattern Synthesis',
+                '2': 'Utility Commands',
+                '3': 'Pluggable Templates',
+                '4': 'Quality Evaluation',
+                '5': 'Config-Driven',
+                '6': 'State Management',
+                '7': 'Meta Self-Improvement'
+            }
+            variant_name = variant_names.get(variant_num, f'Variant {variant_num}')
+
+            # Scan HTML and JS files in this variant's test_output
+            variant_files = sorted(list(variant_dir.glob('*.html')) + list(variant_dir.glob('*.js')))
+            for filepath in variant_files:
+                # Extract title based on file type
+                if filepath.suffix == '.html':
+                    title = extract_title_from_html(str(filepath)) or filepath.name
+                    description = extract_description_from_html(str(filepath))
+                else:
+                    # For .js files, use filename as title
+                    title = filepath.stem.replace('_', ' ').title()
+                    description = f"Meta-aware JavaScript code pattern"
+
+                demos['infiniteVariants'].append({
+                    'number': len(demos['infiniteVariants']) + 1,
+                    'title': title,
+                    'description': f"[Variant {variant_num}: {variant_name}] {description}",
+                    'path': str(filepath),
+                    'type': variant_name,
+                    'techniques': ['Infinite Loop Variant', variant_name]
+                })
+
     return demos
 
 def generate_index_html(demos):
@@ -317,6 +359,7 @@ def main():
     print(f"   • Claude DevTools: {len(demos['claudeDevTools'])}")
     print(f"   • UI Single File: {len(demos['uiSingle'])}")
     print(f"   • UI Modular: {len(demos['uiModular'])}")
+    print(f"   • Infinite Variants: {len(demos['infiniteVariants'])}")
     print(f"   • Total: {sum(len(demos[cat]) for cat in demos)}")
 
     print("\n✨ Generating index.html...")
