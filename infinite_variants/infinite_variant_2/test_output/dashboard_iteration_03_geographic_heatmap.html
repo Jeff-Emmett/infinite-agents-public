@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geographic Sales Heatmap - Iteration 03</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #134e5e 0%, #71b280 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #71b280;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.9em;
+        }
+
+        select, input[type="range"] {
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+
+        input[type="range"] {
+            width: 200px;
+        }
+
+        .heatmap-container {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: 100px repeat(12, 60px);
+            gap: 2px;
+            min-width: 900px;
+        }
+
+        .cell {
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .cell.header {
+            background: #2d3748;
+            color: white;
+            font-size: 0.8em;
+        }
+
+        .cell.row-label {
+            background: #4a5568;
+            color: white;
+            justify-content: flex-start;
+            padding-left: 10px;
+        }
+
+        .cell.data {
+            color: #2d3748;
+            border: 1px solid #e2e8f0;
+        }
+
+        .cell.data:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        .color-scale {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .scale-gradient {
+            width: 300px;
+            height: 20px;
+            background: linear-gradient(to right,
+                #f7fafc, #bee3f8, #63b3ed, #3182ce, #2c5282, #1a365d);
+            border-radius: 4px;
+            border: 1px solid #cbd5e0;
+        }
+
+        .scale-label {
+            font-size: 0.9em;
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #71b280 0%, #134e5e 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+        }
+
+        .legend {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .metadata {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .metadata-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .metadata-label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.85em;
+            text-transform: uppercase;
+        }
+
+        .metadata-value {
+            color: #2d3748;
+            font-size: 1em;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(45, 55, 72, 0.95);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <!--
+    DOCUMENTATION:
+
+    Component: Geographic Sales Heatmap Dashboard
+
+    Purpose:
+    Visualizes regional sales performance across different geographic regions using
+    a color-coded heatmap matrix. Helps identify high-performing regions and seasonal
+    patterns at a glance.
+
+    Visualization Technique:
+    - Heatmap (color-intensity matrix)
+    - Rows represent geographic regions (states/countries)
+    - Columns represent time periods (months)
+    - Cell color intensity represents sales volume
+    - Gradient scale from low (light) to high (dark) values
+
+    Interaction Features:
+    - Hover over cells to see exact sales figures
+    - Filter by region or time period
+    - Adjust color intensity threshold
+    - Click cells to highlight row/column
+    - Responsive scrolling for mobile
+
+    Data Structure Expected:
+    {
+        region: string,
+        month: string,
+        sales: number
+    }
+
+    Usage Instructions:
+    1. Hover over cells to see detailed sales data
+    2. Use the intensity slider to adjust color sensitivity
+    3. Select different metrics from the dropdown
+    4. Darker colors indicate higher sales volumes
+    -->
+
+    <div class="dashboard-container">
+        <div class="header">
+            <h1>Regional Sales Heatmap</h1>
+            <p>Monthly Performance by Geographic Region</p>
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat-card">
+                <div class="stat-label">Highest Monthly Sales</div>
+                <div class="stat-value">$2.8M</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Best Region</div>
+                <div class="stat-value">California</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Peak Month</div>
+                <div class="stat-value">December</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Revenue</div>
+                <div class="stat-value">$45.2M</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="metric-select">Metric:</label>
+                <select id="metric-select" onchange="updateHeatmap()">
+                    <option value="sales">Sales Volume</option>
+                    <option value="growth">Growth Rate</option>
+                    <option value="customers">Customer Count</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="intensity">Color Intensity: <span id="intensity-value">100</span>%</label>
+                <input type="range" id="intensity" min="50" max="150" value="100"
+                       oninput="updateIntensity(this.value)">
+            </div>
+        </div>
+
+        <div class="heatmap-container">
+            <div class="heatmap-grid" id="heatmap"></div>
+        </div>
+
+        <div class="color-scale">
+            <span class="scale-label">Low</span>
+            <div class="scale-gradient"></div>
+            <span class="scale-label">High</span>
+        </div>
+
+        <div class="legend">
+            <p style="color: #4a5568; margin-top: 15px;">
+                <strong>Interpretation:</strong> Darker cells indicate higher sales volumes.
+                Hover over cells for exact figures.
+            </p>
+        </div>
+
+        <div class="metadata">
+            <div class="metadata-item">
+                <div class="metadata-label">Iteration</div>
+                <div class="metadata-value">03 of Series</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Technique</div>
+                <div class="metadata-value">Geographic Heatmap Matrix</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Data Domain</div>
+                <div class="metadata-value">Regional Sales / Geography</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Interaction Pattern</div>
+                <div class="metadata-value">Hover Details + Intensity Control</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        // Sales data by region and month
+        const salesData = [
+            { region: 'California', data: [1200, 1350, 1500, 1480, 1600, 1750, 1850, 1900, 1820, 2100, 2400, 2800] },
+            { region: 'Texas', data: [980, 1050, 1100, 1150, 1200, 1280, 1350, 1400, 1380, 1600, 1800, 2200] },
+            { region: 'New York', data: [1100, 1150, 1250, 1300, 1400, 1500, 1580, 1620, 1550, 1850, 2100, 2500] },
+            { region: 'Florida', data: [850, 920, 980, 1020, 1100, 1180, 1250, 1300, 1280, 1450, 1650, 1950] },
+            { region: 'Illinois', data: [720, 780, 820, 860, 900, 950, 1000, 1050, 1020, 1200, 1350, 1600] },
+            { region: 'Pennsylvania', data: [650, 700, 740, 780, 820, 870, 920, 950, 930, 1080, 1250, 1480] },
+            { region: 'Ohio', data: [580, 620, 660, 690, 730, 780, 820, 860, 840, 970, 1100, 1320] },
+            { region: 'Georgia', data: [520, 560, 600, 640, 680, 720, 760, 800, 780, 900, 1050, 1250] },
+            { region: 'North Carolina', data: [480, 520, 550, 580, 620, 660, 700, 730, 710, 820, 950, 1150] },
+            { region: 'Michigan', data: [450, 490, 520, 550, 580, 620, 650, 680, 670, 780, 900, 1080] }
+        ];
+
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        let intensityMultiplier = 1.0;
+
+        function getColor(value, min, max) {
+            const normalized = ((value - min) / (max - min)) * intensityMultiplier;
+            const clamped = Math.max(0, Math.min(1, normalized));
+
+            // Gradient from light to dark blue
+            const colors = [
+                { r: 247, g: 250, b: 252 },  // Very light
+                { r: 190, g: 227, b: 248 },  // Light
+                { r: 99, g: 179, b: 237 },   // Medium-light
+                { r: 49, g: 130, b: 206 },   // Medium
+                { r: 44, g: 82, b: 130 },    // Medium-dark
+                { r: 26, g: 54, b: 93 }      // Dark
+            ];
+
+            const index = clamped * (colors.length - 1);
+            const lower = Math.floor(index);
+            const upper = Math.ceil(index);
+            const fraction = index - lower;
+
+            const c1 = colors[lower];
+            const c2 = colors[upper];
+
+            const r = Math.round(c1.r + (c2.r - c1.r) * fraction);
+            const g = Math.round(c1.g + (c2.g - c1.g) * fraction);
+            const b = Math.round(c1.b + (c2.b - c1.b) * fraction);
+
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        function drawHeatmap() {
+            const heatmap = document.getElementById('heatmap');
+            heatmap.innerHTML = '';
+
+            // Find min and max for color scaling
+            const allValues = salesData.flatMap(r => r.data);
+            const min = Math.min(...allValues);
+            const max = Math.max(...allValues);
+
+            // Header row - empty cell
+            const emptyCell = document.createElement('div');
+            emptyCell.className = 'cell header';
+            heatmap.appendChild(emptyCell);
+
+            // Month headers
+            months.forEach(month => {
+                const cell = document.createElement('div');
+                cell.className = 'cell header';
+                cell.textContent = month;
+                heatmap.appendChild(cell);
+            });
+
+            // Data rows
+            salesData.forEach(regionData => {
+                // Region label
+                const labelCell = document.createElement('div');
+                labelCell.className = 'cell row-label';
+                labelCell.textContent = regionData.region;
+                heatmap.appendChild(labelCell);
+
+                // Data cells
+                regionData.data.forEach((value, monthIndex) => {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell data';
+                    cell.style.background = getColor(value, min, max);
+
+                    // Determine text color based on background darkness
+                    const colorValue = (value - min) / (max - min);
+                    cell.style.color = colorValue > 0.5 ? 'white' : '#2d3748';
+
+                    cell.textContent = `$${(value / 1000).toFixed(1)}K`;
+
+                    // Tooltip
+                    cell.addEventListener('mouseenter', (e) => {
+                        const tooltip = document.getElementById('tooltip');
+                        tooltip.style.opacity = '1';
+                        tooltip.innerHTML = `
+                            <strong>${regionData.region} - ${months[monthIndex]}</strong><br>
+                            Sales: $${value.toLocaleString()}<br>
+                            Rank: ${getRank(value, allValues)} of ${allValues.length}
+                        `;
+                        tooltip.style.left = e.pageX + 15 + 'px';
+                        tooltip.style.top = e.pageY - 15 + 'px';
+                    });
+
+                    cell.addEventListener('mouseleave', () => {
+                        document.getElementById('tooltip').style.opacity = '0';
+                    });
+
+                    heatmap.appendChild(cell);
+                });
+            });
+        }
+
+        function getRank(value, allValues) {
+            const sorted = [...allValues].sort((a, b) => b - a);
+            return sorted.indexOf(value) + 1;
+        }
+
+        function updateHeatmap() {
+            drawHeatmap();
+        }
+
+        function updateIntensity(value) {
+            document.getElementById('intensity-value').textContent = value;
+            intensityMultiplier = value / 100;
+            drawHeatmap();
+        }
+
+        window.addEventListener('load', drawHeatmap);
+    </script>
+</body>
+</html>

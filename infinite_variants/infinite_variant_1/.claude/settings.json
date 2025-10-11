@@ -1,0 +1,5 @@
+{
+  "allowedCommands": ["Write", "Edit", "Bash", "Read", "Glob", "Grep", "Task", "WebFetch", "WebSearch"],
+  "description": "Pattern Synthesis infinite loop variant with cross-iteration learning",
+  "version": "1.0.0"
+}

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Metrics Visualization - Iteration 3</title>
+    <!--
+    Visualization: data metrics (Iteration 3)
+
+    Theme: data metrics
+    Unique Characteristics: Real-time chart dashboard with multiple visualization types
+    Creative Direction: data-driven
+
+    Generated: 2025-10-10T14:34:00Z
+    Template: code-generator
+    Spec: specs/example_spec.md
+    -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: #fff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #00d4ff;
+            margin-bottom: 10px;
+            font-size: 32px;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #8892b0;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chart-card {
+            background: linear-gradient(135deg, #1a1f3a 0%, #0f1423 100%);
+            border: 1px solid #2d3752;
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+            border-color: #00d4ff;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #00d4ff;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chart-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #64ffda;
+        }
+
+        .chart-change {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .chart-change.positive {
+            background: rgba(100, 255, 218, 0.1);
+            color: #64ffda;
+        }
+
+        .chart-change.negative {
+            background: rgba(255, 100, 100, 0.1);
+            color: #ff6464;
+        }
+
+        svg {
+            width: 100%;
+            height: 180px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .legend {
+            background: linear-gradient(135deg, #1a1f3a 0%, #0f1423 100%);
+            border: 1px solid #2d3752;
+            border-radius: 12px;
+            padding: 20px;
+            font-size: 13px;
+            color: #8892b0;
+        }
+
+        .legend-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #00d4ff;
+        }
+
+        .legend-item {
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Live Data Analytics Dashboard</h1>
+        <p class="subtitle">Real-time metrics visualization with interactive charts</p>
+
+        <div class="controls">
+            <button id="pauseBtn">Pause Updates</button>
+            <button id="resetBtn">Reset Data</button>
+            <button id="generateBtn">Generate Spike</button>
+        </div>
+
+        <div class="dashboard">
+            <!-- Bar Chart Card -->
+            <div class="chart-card">
+                <div class="chart-title">
+                    <span>Revenue Trend</span>
+                    <span class="chart-value" id="revenueValue">$0</span>
+                </div>
+                <svg id="barChart"></svg>
+            </div>
+
+            <!-- Line Chart Card -->
+            <div class="chart-card">
+                <div class="chart-title">
+                    <span>User Activity</span>
+                    <span class="chart-change positive" id="activityChange">+0%</span>
+                </div>
+                <svg id="lineChart"></svg>
+            </div>
+
+            <!-- Area Chart Card -->
+            <div class="chart-card">
+                <div class="chart-title">
+                    <span>Server Load</span>
+                    <span class="chart-value" id="loadValue">0%</span>
+                </div>
+                <svg id="areaChart"></svg>
+            </div>
+
+            <!-- Pie Chart Card -->
+            <div class="chart-card">
+                <div class="chart-title">
+                    <span>Traffic Sources</span>
+                </div>
+                <svg id="pieChart"></svg>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-title">Dashboard Features</div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: #00d4ff;"></span>
+                Data updates every second in real-time
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: #64ffda;"></span>
+                Hover over chart elements for detailed values
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: #ff6464;"></span>
+                Click "Generate Spike" to simulate traffic surge
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: #a663ff;"></span>
+                Charts auto-scale to accommodate data changes
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data management
+        const data = {
+            revenue: [],
+            activity: [],
+            serverLoad: [],
+            trafficSources: {
+                organic: 35,
+                direct: 25,
+                social: 20,
+                referral: 15,
+                email: 5
+            },
+            paused: false,
+            maxPoints: 20
+        };
+
+        // Initialize data
+        function initializeData() {
+            for (let i = 0; i < data.maxPoints; i++) {
+                data.revenue.push(Math.random() * 10000 + 5000);
+                data.activity.push(Math.random() * 100);
+                data.serverLoad.push(Math.random() * 60 + 20);
+            }
+        }
+
+        // Update data (simulate real-time)
+        function updateData() {
+            if (data.paused) return;
+
+            // Add new data point, remove oldest
+            data.revenue.push(data.revenue[data.revenue.length - 1] + (Math.random() - 0.5) * 2000);
+            data.revenue.shift();
+
+            data.activity.push(Math.max(0, Math.min(100, data.activity[data.activity.length - 1] + (Math.random() - 0.5) * 20)));
+            data.activity.shift();
+
+            data.serverLoad.push(Math.max(0, Math.min(100, data.serverLoad[data.serverLoad.length - 1] + (Math.random() - 0.5) * 15)));
+            data.serverLoad.shift();
+
+            // Update traffic sources slightly
+            const keys = Object.keys(data.trafficSources);
+            const key = keys[Math.floor(Math.random() * keys.length)];
+            data.trafficSources[key] = Math.max(0, data.trafficSources[key] + (Math.random() - 0.5) * 3);
+
+            renderCharts();
+        }
+
+        // Bar Chart
+        function renderBarChart() {
+            const svg = document.getElementById('barChart');
+            const width = svg.clientWidth;
+            const height = svg.clientHeight;
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            svg.innerHTML = '';
+
+            const barWidth = width / data.revenue.length;
+            const maxValue = Math.max(...data.revenue);
+
+            data.revenue.forEach((value, index) => {
+                const barHeight = (value / maxValue) * height * 0.9;
+                const x = index * barWidth;
+                const y = height - barHeight;
+
+                const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                rect.setAttribute('x', x + 2);
+                rect.setAttribute('y', y);
+                rect.setAttribute('width', barWidth - 4);
+                rect.setAttribute('height', barHeight);
+                rect.setAttribute('fill', `hsl(${180 + index * 5}, 70%, 50%)`);
+                rect.setAttribute('opacity', '0.8');
+
+                // Hover effect
+                rect.addEventListener('mouseenter', (e) => {
+                    e.target.setAttribute('opacity', '1');
+                    document.getElementById('revenueValue').textContent = `$${Math.round(value).toLocaleString()}`;
+                });
+
+                rect.addEventListener('mouseleave', (e) => {
+                    e.target.setAttribute('opacity', '0.8');
+                });
+
+                svg.appendChild(rect);
+            });
+
+            // Update current value
+            document.getElementById('revenueValue').textContent = `$${Math.round(data.revenue[data.revenue.length - 1]).toLocaleString()}`;
+        }
+
+        // Line Chart
+        function renderLineChart() {
+            const svg = document.getElementById('lineChart');
+            const width = svg.clientWidth;
+            const height = svg.clientHeight;
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            svg.innerHTML = '';
+
+            const maxValue = Math.max(...data.activity, 100);
+            const points = data.activity.map((value, index) => {
+                const x = (index / (data.activity.length - 1)) * width;
+                const y = height - (value / maxValue) * height * 0.9;
+                return `${x},${y}`;
+            }).join(' ');
+
+            // Line
+            const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+            polyline.setAttribute('points', points);
+            polyline.setAttribute('fill', 'none');
+            polyline.setAttribute('stroke', '#64ffda');
+            polyline.setAttribute('stroke-width', '3');
+            svg.appendChild(polyline);
+
+            // Points
+            data.activity.forEach((value, index) => {
+                const x = (index / (data.activity.length - 1)) * width;
+                const y = height - (value / maxValue) * height * 0.9;
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', x);
+                circle.setAttribute('cy', y);
+                circle.setAttribute('r', '4');
+                circle.setAttribute('fill', '#64ffda');
+
+                circle.addEventListener('mouseenter', () => {
+                    circle.setAttribute('r', '6');
+                });
+
+                circle.addEventListener('mouseleave', () => {
+                    circle.setAttribute('r', '4');
+                });
+
+                svg.appendChild(circle);
+            });
+
+            // Calculate change
+            const change = ((data.activity[data.activity.length - 1] - data.activity[0]) / data.activity[0] * 100).toFixed(1);
+            const changeElem = document.getElementById('activityChange');
+            changeElem.textContent = `${change > 0 ? '+' : ''}${change}%`;
+            changeElem.className = `chart-change ${change >= 0 ? 'positive' : 'negative'}`;
+        }
+
+        // Area Chart
+        function renderAreaChart() {
+            const svg = document.getElementById('areaChart');
+            const width = svg.clientWidth;
+            const height = svg.clientHeight;
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            svg.innerHTML = '';
+
+            const maxValue = 100;
+            const points = data.serverLoad.map((value, index) => {
+                const x = (index / (data.serverLoad.length - 1)) * width;
+                const y = height - (value / maxValue) * height * 0.9;
+                return `${x},${y}`;
+            }).join(' ');
+
+            const areaPoints = `${points} ${width},${height} 0,${height}`;
+
+            // Gradient
+            const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+            const gradient = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+            gradient.setAttribute('id', 'areaGradient');
+            gradient.setAttribute('x1', '0%');
+            gradient.setAttribute('y1', '0%');
+            gradient.setAttribute('x2', '0%');
+            gradient.setAttribute('y2', '100%');
+
+            const stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+            stop1.setAttribute('offset', '0%');
+            stop1.setAttribute('style', 'stop-color:#a663ff;stop-opacity:0.8');
+
+            const stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+            stop2.setAttribute('offset', '100%');
+            stop2.setAttribute('style', 'stop-color:#a663ff;stop-opacity:0.1');
+
+            gradient.appendChild(stop1);
+            gradient.appendChild(stop2);
+            defs.appendChild(gradient);
+            svg.appendChild(defs);
+
+            // Area
+            const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            polygon.setAttribute('points', areaPoints);
+            polygon.setAttribute('fill', 'url(#areaGradient)');
+            svg.appendChild(polygon);
+
+            // Line
+            const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+            polyline.setAttribute('points', points);
+            polyline.setAttribute('fill', 'none');
+            polyline.setAttribute('stroke', '#a663ff');
+            polyline.setAttribute('stroke-width', '2');
+            svg.appendChild(polyline);
+
+            document.getElementById('loadValue').textContent = `${Math.round(data.serverLoad[data.serverLoad.length - 1])}%`;
+        }
+
+        // Pie Chart
+        function renderPieChart() {
+            const svg = document.getElementById('pieChart');
+            const width = svg.clientWidth;
+            const height = svg.clientHeight;
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            svg.innerHTML = '';
+
+            const cx = width / 2;
+            const cy = height / 2;
+            const radius = Math.min(width, height) / 2 * 0.7;
+
+            const total = Object.values(data.trafficSources).reduce((a, b) => a + b, 0);
+            const colors = {
+                organic: '#00d4ff',
+                direct: '#64ffda',
+                social: '#a663ff',
+                referral: '#ff6464',
+                email: '#ffb366'
+            };
+
+            let currentAngle = -90;
+
+            Object.entries(data.trafficSources).forEach(([key, value]) => {
+                const angle = (value / total) * 360;
+                const endAngle = currentAngle + angle;
+
+                const path = describeArc(cx, cy, radius, currentAngle, endAngle);
+
+                const pathElem = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                pathElem.setAttribute('d', path);
+                pathElem.setAttribute('fill', colors[key]);
+                pathElem.setAttribute('opacity', '0.8');
+                pathElem.setAttribute('stroke', '#0a0e27');
+                pathElem.setAttribute('stroke-width', '2');
+
+                pathElem.addEventListener('mouseenter', (e) => {
+                    e.target.setAttribute('opacity', '1');
+                    e.target.setAttribute('transform', `scale(1.05) translate(${cx * 0.025}, ${cy * 0.025})`);
+                });
+
+                pathElem.addEventListener('mouseleave', (e) => {
+                    e.target.setAttribute('opacity', '0.8');
+                    e.target.setAttribute('transform', '');
+                });
+
+                svg.appendChild(pathElem);
+
+                currentAngle = endAngle;
+            });
+        }
+
+        // Helper function to create arc path
+        function describeArc(x, y, radius, startAngle, endAngle) {
+            const start = polarToCartesian(x, y, radius, endAngle);
+            const end = polarToCartesian(x, y, radius, startAngle);
+            const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
+
+            return [
+                'M', x, y,
+                'L', start.x, start.y,
+                'A', radius, radius, 0, largeArcFlag, 0, end.x, end.y,
+                'Z'
+            ].join(' ');
+        }
+
+        function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
+            const angleInRadians = (angleInDegrees) * Math.PI / 180.0;
+            return {
+                x: centerX + (radius * Math.cos(angleInRadians)),
+                y: centerY + (radius * Math.sin(angleInRadians))
+            };
+        }
+
+        // Render all charts
+        function renderCharts() {
+            renderBarChart();
+            renderLineChart();
+            renderAreaChart();
+            renderPieChart();
+        }
+
+        // Event listeners
+        document.getElementById('pauseBtn').addEventListener('click', (e) => {
+            data.paused = !data.paused;
+            e.target.textContent = data.paused ? 'Resume Updates' : 'Pause Updates';
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            data.revenue = [];
+            data.activity = [];
+            data.serverLoad = [];
+            initializeData();
+            renderCharts();
+        });
+
+        document.getElementById('generateBtn').addEventListener('click', () => {
+            // Create a spike in data
+            data.revenue[data.revenue.length - 1] *= 1.5;
+            data.activity[data.activity.length - 1] = Math.min(100, data.activity[data.activity.length - 1] * 1.8);
+            data.serverLoad[data.serverLoad.length - 1] = Math.min(100, data.serverLoad[data.serverLoad.length - 1] * 1.6);
+            renderCharts();
+        });
+
+        // Initialize and start
+        initializeData();
+        renderCharts();
+
+        // Update every second
+        setInterval(updateData, 1000);
+
+        // Re-render on resize
+        window.addEventListener('resize', renderCharts);
+    </script>
+</body>
+</html>

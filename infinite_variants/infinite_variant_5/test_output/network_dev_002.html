@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Network Force Graph</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: white;
+        }
+
+        #container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            opacity: 0.7;
+            margin-bottom: 30px;
+        }
+
+        #chart {
+            background: radial-gradient(circle at center, #1a1f3a 0%, #0a0e27 100%);
+            border-radius: 15px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            overflow: hidden;
+        }
+
+        .node {
+            cursor: grab;
+            transition: all 0.3s;
+        }
+
+        .node:active {
+            cursor: grabbing;
+        }
+
+        .node circle {
+            stroke: #667eea;
+            stroke-width: 2;
+        }
+
+        .node.selected circle {
+            stroke: #ffd93d;
+            stroke-width: 4;
+        }
+
+        .node text {
+            font-size: 12px;
+            fill: white;
+            pointer-events: none;
+            text-anchor: middle;
+            dominant-baseline: central;
+        }
+
+        .link {
+            stroke: rgba(102, 126, 234, 0.4);
+            stroke-width: 1.5;
+        }
+
+        .link.active {
+            stroke: #ffd93d;
+            stroke-width: 3;
+        }
+
+        .legend {
+            position: absolute;
+            top: 100px;
+            right: 50px;
+            background: rgba(26, 31, 58, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 10px;
+            border: 2px solid #667eea;
+        }
+
+        .controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        button {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 0 10px;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+<!--
+Visualization: Social Network Force Graph
+Iteration: 2
+Theme: Social Network Analysis
+Chart Type: Force-Directed Graph
+Data Domain: Social Networks
+Techniques Used: Force simulation, drag interactions, node highlighting, link filtering
+Web Source: N/A (baseline visualization)
+Generated: 2025-10-10
+Configuration Profile: development
+Uniqueness Score: 0.85 (differs in: chart type, data domain, color scheme, interactions, layout)
+-->
+
+<div id="container">
+    <h1>Community Network Visualization</h1>
+    <p class="subtitle">Interactive force-directed graph showing connections and influence</p>
+    <div id="chart"></div>
+    <div class="controls">
+        <button onclick="reheat()">Reheat Simulation</button>
+        <button onclick="resetView()">Reset View</button>
+        <button onclick="toggleLabels()">Toggle Labels</button>
+    </div>
+</div>
+
+<div class="legend">
+    <h3 style="margin-top: 0;">Node Types</h3>
+    <div class="legend-item">
+        <div class="legend-color" style="background: #667eea;"></div>
+        <span>Influencer</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background: #764ba2;"></div>
+        <span>Active User</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background: #f093fb;"></div>
+        <span>Casual User</span>
+    </div>
+</div>
+
+<script>
+    // Network data
+    const nodes = [
+        {id: "Alice", group: "influencer", connections: 8},
+        {id: "Bob", group: "active", connections: 5},
+        {id: "Carol", group: "active", connections: 6},
+        {id: "David", group: "influencer", connections: 9},
+        {id: "Eve", group: "casual", connections: 3},
+        {id: "Frank", group: "active", connections: 4},
+        {id: "Grace", group: "influencer", connections: 7},
+        {id: "Henry", group: "casual", connections: 2},
+        {id: "Iris", group: "active", connections: 5},
+        {id: "Jack", group: "casual", connections: 3},
+        {id: "Kate", group: "active", connections: 6},
+        {id: "Leo", group: "casual", connections: 2},
+        {id: "Mia", group: "influencer", connections: 8},
+        {id: "Noah", group: "active", connections: 4},
+        {id: "Olivia", group: "casual", connections: 3},
+        {id: "Paul", group: "active", connections: 5},
+        {id: "Quinn", group: "casual", connections: 2},
+        {id: "Rose", group: "active", connections: 6},
+        {id: "Sam", group: "influencer", connections: 9},
+        {id: "Tina", group: "casual", connections: 3}
+    ];
+
+    const links = [
+        {source: "Alice", target: "Bob", strength: 0.8},
+        {source: "Alice", target: "Carol", strength: 0.9},
+        {source: "Alice", target: "David", strength: 0.7},
+        {source: "Bob", target: "Carol", strength: 0.6},
+        {source: "Carol", target: "Eve", strength: 0.5},
+        {source: "David", target: "Frank", strength: 0.8},
+        {source: "David", target: "Grace", strength: 0.9},
+        {source: "Frank", target: "Grace", strength: 0.7},
+        {source: "Grace", target: "Henry", strength: 0.4},
+        {source: "Grace", target: "Iris", strength: 0.8},
+        {source: "Iris", target: "Jack", strength: 0.5},
+        {source: "Jack", target: "Kate", strength: 0.6},
+        {source: "Kate", target: "Leo", strength: 0.4},
+        {source: "Mia", target: "Noah", strength: 0.8},
+        {source: "Mia", target: "Olivia", strength: 0.6},
+        {source: "Noah", target: "Paul", strength: 0.7},
+        {source: "Paul", target: "Quinn", strength: 0.5},
+        {source: "Rose", target: "Sam", strength: 0.9},
+        {source: "Sam", target: "Tina", strength: 0.7},
+        {source: "Alice", target: "Mia", strength: 0.6},
+        {source: "David", target: "Sam", strength: 0.8},
+        {source: "Grace", target: "Rose", strength: 0.7}
+    ];
+
+    // Color scale
+    const colorScale = d3.scaleOrdinal()
+        .domain(["influencer", "active", "casual"])
+        .range(["#667eea", "#764ba2", "#f093fb"]);
+
+    // Dimensions
+    const width = 1400;
+    const height = 700;
+
+    // Create SVG
+    const svg = d3.select("#chart")
+        .append("svg")
+        .attr("width", width)
+        .attr("height", height);
+
+    // Force simulation
+    const simulation = d3.forceSimulation(nodes)
+        .force("link", d3.forceLink(links).id(d => d.id).distance(100))
+        .force("charge", d3.forceManyBody().strength(-300))
+        .force("center", d3.forceCenter(width / 2, height / 2))
+        .force("collision", d3.forceCollide().radius(30));
+
+    // Links
+    const link = svg.append("g")
+        .selectAll("line")
+        .data(links)
+        .enter()
+        .append("line")
+        .attr("class", "link")
+        .attr("stroke-opacity", d => d.strength);
+
+    // Nodes
+    const node = svg.append("g")
+        .selectAll("g")
+        .data(nodes)
+        .enter()
+        .append("g")
+        .attr("class", "node")
+        .call(d3.drag()
+            .on("start", dragstarted)
+            .on("drag", dragged)
+            .on("end", dragended));
+
+    node.append("circle")
+        .attr("r", d => 8 + d.connections * 2)
+        .attr("fill", d => colorScale(d.group));
+
+    const labels = node.append("text")
+        .text(d => d.id)
+        .attr("dy", d => 12 + d.connections * 2);
+
+    // Interactions
+    node.on("click", function(event, d) {
+        // Deselect all
+        node.classed("selected", false);
+        link.classed("active", false);
+
+        // Select current
+        d3.select(this).classed("selected", true);
+
+        // Highlight connected links
+        link.filter(l => l.source.id === d.id || l.target.id === d.id)
+            .classed("active", true);
+    });
+
+    // Update positions on tick
+    simulation.on("tick", () => {
+        link
+            .attr("x1", d => d.source.x)
+            .attr("y1", d => d.source.y)
+            .attr("x2", d => d.target.x)
+            .attr("y2", d => d.target.y);
+
+        node.attr("transform", d => `translate(${d.x},${d.y})`);
+    });
+
+    // Drag functions
+    function dragstarted(event, d) {
+        if (!event.active) simulation.alphaTarget(0.3).restart();
+        d.fx = d.x;
+        d.fy = d.y;
+    }
+
+    function dragged(event, d) {
+        d.fx = event.x;
+        d.fy = event.y;
+    }
+
+    function dragended(event, d) {
+        if (!event.active) simulation.alphaTarget(0);
+        d.fx = null;
+        d.fy = null;
+    }
+
+    // Control functions
+    let labelsVisible = true;
+
+    function reheat() {
+        simulation.alpha(1).restart();
+    }
+
+    function resetView() {
+        node.classed("selected", false);
+        link.classed("active", false);
+        nodes.forEach(d => {
+            d.fx = null;
+            d.fy = null;
+        });
+        simulation.alpha(1).restart();
+    }
+
+    function toggleLabels() {
+        labelsVisible = !labelsVisible;
+        labels.style("opacity", labelsVisible ? 1 : 0);
+    }
+</script>
+</body>
+</html>

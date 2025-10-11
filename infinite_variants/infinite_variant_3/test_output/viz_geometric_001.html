@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometric Patterns Visualization - Iteration 1</title>
+    <!--
+    Visualization: geometric (Iteration 1)
+
+    Theme: geometric patterns
+    Unique Characteristics: Tessellation patterns with interactive polygon morphing
+    Creative Direction: geometric
+
+    Generated: 2025-10-10T14:30:00Z
+    Template: code-generator
+    Spec: specs/example_spec.md
+    -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        #canvas {
+            width: 100%;
+            height: 500px;
+            cursor: pointer;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-group label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 150px;
+        }
+
+        .legend {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .legend-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .legend-item {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Geometric Tessellation Visualizer</h1>
+        <p class="subtitle">Interactive polygon morphing with dynamic tessellation patterns</p>
+
+        <svg id="canvas"></svg>
+
+        <div class="controls">
+            <div class="control-group">
+                <label>Polygon Sides: <span id="sidesValue">6</span></label>
+                <input type="range" id="sides" min="3" max="12" value="6">
+            </div>
+            <div class="control-group">
+                <label>Grid Density: <span id="densityValue">8</span></label>
+                <input type="range" id="density" min="4" max="16" value="8">
+            </div>
+            <div class="control-group">
+                <label>Animation Speed: <span id="speedValue">50</span></label>
+                <input type="range" id="speed" min="10" max="100" value="50">
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-title">Interaction Guide</div>
+            <div class="legend-item">• Hover over polygons to highlight and see coordinates</div>
+            <div class="legend-item">• Click to freeze/unfreeze animation</div>
+            <div class="legend-item">• Adjust controls to change pattern parameters</div>
+            <div class="legend-item">• Tessellation automatically adapts to new settings</div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration and state management
+        const config = {
+            width: 0,
+            height: 0,
+            sides: 6,
+            density: 8,
+            speed: 50,
+            animationPaused: false,
+            time: 0
+        };
+
+        // Initialize SVG canvas
+        const svg = document.getElementById('canvas');
+        const sidesSlider = document.getElementById('sides');
+        const densitySlider = document.getElementById('density');
+        const speedSlider = document.getElementById('speed');
+
+        // Set canvas dimensions based on container
+        function updateDimensions() {
+            const rect = svg.getBoundingClientRect();
+            config.width = rect.width;
+            config.height = rect.height;
+            svg.setAttribute('width', config.width);
+            svg.setAttribute('height', config.height);
+        }
+
+        // Generate regular polygon points
+        function generatePolygon(cx, cy, radius, sides, rotation = 0) {
+            const points = [];
+            for (let i = 0; i < sides; i++) {
+                const angle = (2 * Math.PI * i / sides) + rotation;
+                const x = cx + radius * Math.cos(angle);
+                const y = cy + radius * Math.sin(angle);
+                points.push([x, y]);
+            }
+            return points;
+        }
+
+        // Create tessellation grid
+        function createTessellation() {
+            svg.innerHTML = ''; // Clear previous polygons
+
+            const cellWidth = config.width / config.density;
+            const cellHeight = config.height / config.density;
+            const polygons = [];
+
+            // Generate grid of polygons
+            for (let row = 0; row < config.density; row++) {
+                for (let col = 0; col < config.density; col++) {
+                    const cx = col * cellWidth + cellWidth / 2;
+                    const cy = row * cellHeight + cellHeight / 2;
+                    const radius = Math.min(cellWidth, cellHeight) * 0.4;
+
+                    // Calculate rotation based on position for visual variety
+                    const rotation = (row + col) * Math.PI / 6;
+
+                    const points = generatePolygon(cx, cy, radius, config.sides, rotation);
+                    const polygon = createPolygonElement(points, row, col);
+                    polygons.push(polygon);
+                    svg.appendChild(polygon);
+                }
+            }
+
+            return polygons;
+        }
+
+        // Create SVG polygon element with interactivity
+        function createPolygonElement(points, row, col) {
+            const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            const pointsStr = points.map(p => p.join(',')).join(' ');
+            polygon.setAttribute('points', pointsStr);
+
+            // Color based on position - creates gradient effect
+            const hue = (row * config.density + col) * (360 / (config.density * config.density));
+            const saturation = 60 + (row / config.density) * 20;
+            const lightness = 50 + (col / config.density) * 20;
+
+            polygon.setAttribute('fill', `hsl(${hue}, ${saturation}%, ${lightness}%)`);
+            polygon.setAttribute('stroke', '#fff');
+            polygon.setAttribute('stroke-width', '2');
+            polygon.setAttribute('opacity', '0.85');
+
+            // Store original fill for hover effect
+            polygon.dataset.originalFill = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+            polygon.dataset.row = row;
+            polygon.dataset.col = col;
+
+            // Hover effect - highlight and show info
+            polygon.addEventListener('mouseenter', (e) => {
+                e.target.setAttribute('opacity', '1');
+                e.target.setAttribute('stroke-width', '3');
+                e.target.setAttribute('fill', `hsl(${hue}, ${saturation + 20}%, ${lightness - 10}%)`);
+            });
+
+            polygon.addEventListener('mouseleave', (e) => {
+                e.target.setAttribute('opacity', '0.85');
+                e.target.setAttribute('stroke-width', '2');
+                e.target.setAttribute('fill', e.target.dataset.originalFill);
+            });
+
+            return polygon;
+        }
+
+        // Animation function - morphs polygons over time
+        function animate() {
+            if (!config.animationPaused) {
+                config.time += config.speed / 1000;
+
+                const polygons = svg.querySelectorAll('polygon');
+                polygons.forEach((polygon, index) => {
+                    const row = parseInt(polygon.dataset.row);
+                    const col = parseInt(polygon.dataset.col);
+
+                    // Calculate wave-based rotation
+                    const wave = Math.sin(config.time + row * 0.3 + col * 0.3) * 0.3;
+                    const rotation = (row + col) * Math.PI / 6 + wave;
+
+                    // Recalculate polygon points with new rotation
+                    const cellWidth = config.width / config.density;
+                    const cellHeight = config.height / config.density;
+                    const cx = col * cellWidth + cellWidth / 2;
+                    const cy = row * cellHeight + cellHeight / 2;
+                    const radius = Math.min(cellWidth, cellHeight) * 0.4;
+
+                    const points = generatePolygon(cx, cy, radius, config.sides, rotation);
+                    const pointsStr = points.map(p => p.join(',')).join(' ');
+                    polygon.setAttribute('points', pointsStr);
+                });
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Event Listeners
+        sidesSlider.addEventListener('input', (e) => {
+            config.sides = parseInt(e.target.value);
+            document.getElementById('sidesValue').textContent = config.sides;
+            createTessellation();
+        });
+
+        densitySlider.addEventListener('input', (e) => {
+            config.density = parseInt(e.target.value);
+            document.getElementById('densityValue').textContent = config.density;
+            createTessellation();
+        });
+
+        speedSlider.addEventListener('input', (e) => {
+            config.speed = parseInt(e.target.value);
+            document.getElementById('speedValue').textContent = config.speed;
+        });
+
+        svg.addEventListener('click', () => {
+            config.animationPaused = !config.animationPaused;
+        });
+
+        window.addEventListener('resize', () => {
+            updateDimensions();
+            createTessellation();
+        });
+
+        // Initialize
+        updateDimensions();
+        createTessellation();
+        animate();
+    </script>
+</body>
+</html>

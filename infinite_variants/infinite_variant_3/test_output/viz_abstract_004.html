@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abstract Flow Visualization - Iteration 4</title>
+    <!--
+    Visualization: abstract (Iteration 4)
+
+    Theme: abstract flow
+    Unique Characteristics: Particle system with fluid dynamics and color mixing
+    Creative Direction: abstract
+
+    Generated: 2025-10-10T14:36:00Z
+    Template: code-generator
+    Spec: specs/example_spec.md
+    -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1e 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .container {
+            background: rgba(22, 22, 44, 0.8);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a0a0c0;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 500px;
+            cursor: move;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            display: block;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-group label {
+            font-size: 12px;
+            color: #a0a0c0;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 150px;
+        }
+
+        .legend {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(30, 30, 50, 0.5);
+            border-radius: 8px;
+            font-size: 13px;
+            color: #a0a0c0;
+        }
+
+        .legend-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #667eea;
+        }
+
+        .legend-item {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Abstract Particle Flow</h1>
+        <p class="subtitle">Fluid dynamics particle system with interactive color mixing</p>
+
+        <canvas id="canvas"></canvas>
+
+        <div class="controls">
+            <button id="clearBtn">Clear Canvas</button>
+            <button id="resetBtn">Reset Flow</button>
+            <div class="control-group">
+                <label>Particle Count: <span id="countValue">1000</span></label>
+                <input type="range" id="count" min="500" max="3000" value="1000" step="100">
+            </div>
+            <div class="control-group">
+                <label>Flow Speed: <span id="speedValue">2</span></label>
+                <input type="range" id="speed" min="1" max="5" value="2" step="0.5">
+            </div>
+            <div class="control-group">
+                <label>Particle Size: <span id="sizeValue">3</span></label>
+                <input type="range" id="size" min="1" max="6" value="3">
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-title">Interaction Guide</div>
+            <div class="legend-item">• Move mouse over canvas to attract particles with gravity well</div>
+            <div class="legend-item">• Click and drag to create particle trails</div>
+            <div class="legend-item">• Particles blend colors when they overlap</div>
+            <div class="legend-item">• Fluid dynamics simulation with velocity fields</div>
+            <div class="legend-item">• Adjust controls to modify particle behavior</div>
+        </div>
+    </div>
+
+    <script>
+        // Canvas setup
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+
+        // Configuration
+        const config = {
+            particleCount: 1000,
+            particleSize: 3,
+            flowSpeed: 2,
+            maxVelocity: 3,
+            friction: 0.98,
+            mouseRadius: 150,
+            mouseForce: 0.5,
+            trails: true
+        };
+
+        // Mouse state
+        const mouse = {
+            x: 0,
+            y: 0,
+            isDown: false,
+            prevX: 0,
+            prevY: 0
+        };
+
+        // Particle class
+        class Particle {
+            constructor(x, y) {
+                this.x = x || Math.random() * canvas.width;
+                this.y = y || Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = (Math.random() - 0.5) * 2;
+                this.hue = Math.random() * 360;
+                this.saturation = 70 + Math.random() * 30;
+                this.lightness = 50 + Math.random() * 20;
+                this.alpha = 0.6 + Math.random() * 0.4;
+                this.size = config.particleSize;
+            }
+
+            update() {
+                // Mouse interaction - gravity well effect
+                const dx = mouse.x - this.x;
+                const dy = mouse.y - this.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < config.mouseRadius && distance > 0) {
+                    const force = (config.mouseRadius - distance) / config.mouseRadius * config.mouseForce;
+                    const angle = Math.atan2(dy, dx);
+                    this.vx += Math.cos(angle) * force;
+                    this.vy += Math.sin(angle) * force;
+                }
+
+                // Flow field based on position
+                const flowAngle = (this.x * 0.01 + this.y * 0.01) * config.flowSpeed;
+                this.vx += Math.cos(flowAngle) * 0.1;
+                this.vy += Math.sin(flowAngle) * 0.1;
+
+                // Apply friction
+                this.vx *= config.friction;
+                this.vy *= config.friction;
+
+                // Limit velocity
+                const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+                if (speed > config.maxVelocity) {
+                    this.vx = (this.vx / speed) * config.maxVelocity;
+                    this.vy = (this.vy / speed) * config.maxVelocity;
+                }
+
+                // Update position
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Wrap around edges
+                if (this.x < 0) this.x = canvas.width;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.y < 0) this.y = canvas.height;
+                if (this.y > canvas.height) this.y = 0;
+
+                // Slowly shift hue for color evolution
+                this.hue = (this.hue + 0.5) % 360;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${this.hue}, ${this.saturation}%, ${this.lightness}%, ${this.alpha})`;
+                ctx.fill();
+
+                // Glow effect
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = `hsl(${this.hue}, ${this.saturation}%, ${this.lightness}%)`;
+            }
+        }
+
+        // Particle system
+        let particles = [];
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < config.particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        // Set canvas size
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+
+        // Animation loop
+        function animate() {
+            // Trail effect - fade previous frame instead of clearing
+            if (config.trails) {
+                ctx.fillStyle = 'rgba(10, 10, 10, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#0a0a0a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            // Update and draw particles
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+
+            // Draw mouse gravity well indicator
+            if (mouse.x > 0 && mouse.y > 0) {
+                ctx.beginPath();
+                ctx.arc(mouse.x, mouse.y, config.mouseRadius, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(102, 126, 234, 0.2)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Event Listeners
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouse.prevX = mouse.x;
+            mouse.prevY = mouse.y;
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+
+            // Create particles when dragging
+            if (mouse.isDown && Math.random() < 0.3) {
+                particles.push(new Particle(mouse.x, mouse.y));
+                if (particles.length > config.particleCount * 2) {
+                    particles.shift();
+                }
+            }
+        });
+
+        canvas.addEventListener('mousedown', () => {
+            mouse.isDown = true;
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            mouse.isDown = false;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            mouse.x = -100;
+            mouse.y = -100;
+            mouse.isDown = false;
+        });
+
+        document.getElementById('count').addEventListener('input', (e) => {
+            config.particleCount = parseInt(e.target.value);
+            document.getElementById('countValue').textContent = config.particleCount;
+
+            // Adjust particle count
+            if (particles.length < config.particleCount) {
+                while (particles.length < config.particleCount) {
+                    particles.push(new Particle());
+                }
+            } else {
+                particles.length = config.particleCount;
+            }
+        });
+
+        document.getElementById('speed').addEventListener('input', (e) => {
+            config.flowSpeed = parseFloat(e.target.value);
+            document.getElementById('speedValue').textContent = config.flowSpeed;
+        });
+
+        document.getElementById('size').addEventListener('input', (e) => {
+            config.particleSize = parseInt(e.target.value);
+            document.getElementById('sizeValue').textContent = config.particleSize;
+            particles.forEach(p => p.size = config.particleSize);
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            particles = [];
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            initParticles();
+        });
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+        });
+
+        // Initialize
+        resizeCanvas();
+        initParticles();
+        animate();
+    </script>
+</body>
+</html>

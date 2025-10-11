@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Allocation Treemap - Iteration 05</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fc4a1a 0%, #f7b733 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #f7b733;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .control-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #fc4a1a 0%, #f7b733 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(252, 74, 26, 0.4);
+        }
+
+        .breadcrumb {
+            background: #edf2f7;
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            color: #4a5568;
+        }
+
+        .breadcrumb span {
+            cursor: pointer;
+            color: #fc4a1a;
+            font-weight: 600;
+        }
+
+        .breadcrumb span:hover {
+            text-decoration: underline;
+        }
+
+        .treemap-container {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            position: relative;
+            min-height: 500px;
+        }
+
+        .treemap {
+            position: relative;
+            width: 100%;
+            height: 500px;
+        }
+
+        .treemap-cell {
+            position: absolute;
+            border: 2px solid white;
+            border-radius: 4px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .treemap-cell:hover {
+            border-color: #2d3748;
+            transform: scale(1.02);
+            z-index: 10;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .cell-label {
+            font-weight: 700;
+            font-size: 1em;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cell-value {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .cell-percent {
+            font-size: 0.85em;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .summary-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #fc4a1a;
+        }
+
+        .summary-label {
+            font-size: 0.9em;
+            color: #718096;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .summary-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .metadata {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .metadata-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .metadata-label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.85em;
+            text-transform: uppercase;
+        }
+
+        .metadata-value {
+            color: #2d3748;
+            font-size: 1em;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(45, 55, 72, 0.95);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <!--
+    DOCUMENTATION:
+
+    Component: Hierarchical Budget Allocation Treemap Dashboard
+
+    Purpose:
+    Visualizes hierarchical budget allocation across departments and sub-categories
+    using a space-filling treemap. Size represents budget amount, allowing quick
+    visual comparison of resource distribution.
+
+    Visualization Technique:
+    - Hierarchical treemap (space-filling visualization)
+    - Rectangle size proportional to budget value
+    - Color coding by department category
+    - Nested structure showing parent-child relationships
+    - Click-to-drill-down interaction
+
+    Interaction Features:
+    - Click cells to drill down into subcategories
+    - Breadcrumb navigation to move back up hierarchy
+    - Hover for detailed budget information
+    - Reset button to return to top level
+    - Smooth animated transitions between levels
+
+    Data Structure Expected:
+    {
+        name: string,
+        value: number,
+        children: [
+            { name: string, value: number, children: [...] }
+        ]
+    }
+
+    Usage Instructions:
+    1. Cell size represents budget allocation amount
+    2. Click any cell to drill down into subcategories
+    3. Use breadcrumb or "Reset View" to navigate back
+    4. Hover over cells for exact budget figures
+    5. Colors indicate department categories
+    -->
+
+    <div class="dashboard-container">
+        <div class="header">
+            <h1>Annual Budget Allocation</h1>
+            <p>Hierarchical Department Budget Treemap</p>
+        </div>
+
+        <div class="summary-panel">
+            <div class="summary-card">
+                <div class="summary-label">Total Budget</div>
+                <div class="summary-value">$10.5M</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Largest Department</div>
+                <div class="summary-value">Engineering</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Total Categories</div>
+                <div class="summary-value">18</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Average per Dept</div>
+                <div class="summary-value">$1.5M</div>
+            </div>
+        </div>
+
+        <div class="breadcrumb" id="breadcrumb">
+            <span onclick="resetView()">All Departments</span>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn" onclick="resetView()">Reset View</button>
+            <button class="control-btn" onclick="sortBySize()">Sort by Size</button>
+            <button class="control-btn" onclick="sortByName()">Sort by Name</button>
+        </div>
+
+        <div class="treemap-container">
+            <div class="treemap" id="treemap"></div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3b82f6;"></div>
+                <span>Engineering</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #10b981;"></div>
+                <span>Sales & Marketing</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f59e0b;"></div>
+                <span>Operations</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ef4444;"></div>
+                <span>HR & Admin</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #8b5cf6;"></div>
+                <span>Finance</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ec4899;"></div>
+                <span>Research & Development</span>
+            </div>
+        </div>
+
+        <div class="metadata">
+            <div class="metadata-item">
+                <div class="metadata-label">Iteration</div>
+                <div class="metadata-value">05 of Series</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Technique</div>
+                <div class="metadata-value">Hierarchical Treemap</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Data Domain</div>
+                <div class="metadata-value">Finance / Budget Allocation</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Interaction Pattern</div>
+                <div class="metadata-value">Drill-down + Breadcrumb Navigation</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        // Hierarchical budget data
+        const budgetData = {
+            name: 'Company Budget',
+            children: [
+                {
+                    name: 'Engineering',
+                    value: 3200000,
+                    color: '#3b82f6',
+                    children: [
+                        { name: 'Software Development', value: 1800000 },
+                        { name: 'Infrastructure', value: 850000 },
+                        { name: 'DevOps', value: 550000 }
+                    ]
+                },
+                {
+                    name: 'Sales & Marketing',
+                    value: 2400000,
+                    color: '#10b981',
+                    children: [
+                        { name: 'Sales Team', value: 1200000 },
+                        { name: 'Marketing Campaigns', value: 800000 },
+                        { name: 'Customer Success', value: 400000 }
+                    ]
+                },
+                {
+                    name: 'Operations',
+                    value: 1800000,
+                    color: '#f59e0b',
+                    children: [
+                        { name: 'Facilities', value: 700000 },
+                        { name: 'IT Support', value: 600000 },
+                        { name: 'Supply Chain', value: 500000 }
+                    ]
+                },
+                {
+                    name: 'HR & Admin',
+                    value: 1200000,
+                    color: '#ef4444',
+                    children: [
+                        { name: 'Recruitment', value: 500000 },
+                        { name: 'Training', value: 350000 },
+                        { name: 'Admin', value: 350000 }
+                    ]
+                },
+                {
+                    name: 'Finance',
+                    value: 950000,
+                    color: '#8b5cf6',
+                    children: [
+                        { name: 'Accounting', value: 450000 },
+                        { name: 'Legal', value: 300000 },
+                        { name: 'Compliance', value: 200000 }
+                    ]
+                },
+                {
+                    name: 'R&D',
+                    value: 950000,
+                    color: '#ec4899',
+                    children: [
+                        { name: 'Innovation Lab', value: 500000 },
+                        { name: 'Prototyping', value: 300000 },
+                        { name: 'Research', value: 150000 }
+                    ]
+                }
+            ]
+        };
+
+        let currentLevel = budgetData;
+
+        function calculateTreemap(data, x, y, width, height) {
+            if (!data.children || data.children.length === 0) {
+                return [{ ...data, x, y, width, height }];
+            }
+
+            const total = data.children.reduce((sum, child) => sum + (child.value || 0), 0);
+            let cells = [];
+            let currentX = x;
+            let currentY = y;
+            let remainingWidth = width;
+            let remainingHeight = height;
+
+            // Simple squarified treemap approximation
+            const isHorizontal = width > height;
+
+            data.children.forEach((child, i) => {
+                const ratio = child.value / total;
+
+                if (isHorizontal) {
+                    const cellWidth = width * ratio;
+                    cells.push({
+                        ...child,
+                        x: currentX,
+                        y: y,
+                        width: cellWidth,
+                        height: height
+                    });
+                    currentX += cellWidth;
+                } else {
+                    const cellHeight = height * ratio;
+                    cells.push({
+                        ...child,
+                        x: x,
+                        y: currentY,
+                        width: width,
+                        height: cellHeight
+                    });
+                    currentY += cellHeight;
+                }
+            });
+
+            return cells;
+        }
+
+        function drawTreemap() {
+            const container = document.getElementById('treemap');
+            container.innerHTML = '';
+
+            const width = container.clientWidth;
+            const height = 500;
+
+            const cells = calculateTreemap(currentLevel, 0, 0, width, height);
+
+            const total = cells.reduce((sum, cell) => sum + cell.value, 0);
+
+            cells.forEach(cell => {
+                const div = document.createElement('div');
+                div.className = 'treemap-cell';
+                div.style.left = cell.x + 'px';
+                div.style.top = cell.y + 'px';
+                div.style.width = cell.width + 'px';
+                div.style.height = cell.height + 'px';
+
+                // Use parent color or default
+                const color = cell.color || currentLevel.color || '#94a3b8';
+                div.style.background = color;
+
+                const percent = ((cell.value / total) * 100).toFixed(1);
+
+                div.innerHTML = `
+                    <div class="cell-label">${cell.name}</div>
+                    <div>
+                        <div class="cell-value">$${(cell.value / 1000000).toFixed(2)}M</div>
+                        <div class="cell-percent">${percent}%</div>
+                    </div>
+                `;
+
+                // Click to drill down
+                if (cell.children && cell.children.length > 0) {
+                    div.addEventListener('click', () => {
+                        currentLevel = cell;
+                        updateBreadcrumb();
+                        drawTreemap();
+                    });
+                }
+
+                // Tooltip
+                div.addEventListener('mouseenter', (e) => {
+                    const tooltip = document.getElementById('tooltip');
+                    tooltip.style.opacity = '1';
+                    tooltip.innerHTML = `
+                        <strong>${cell.name}</strong><br>
+                        Budget: $${cell.value.toLocaleString()}<br>
+                        Percentage: ${percent}%
+                        ${cell.children ? '<br><em>Click to drill down</em>' : ''}
+                    `;
+                    tooltip.style.left = e.pageX + 15 + 'px';
+                    tooltip.style.top = e.pageY - 15 + 'px';
+                });
+
+                div.addEventListener('mouseleave', () => {
+                    document.getElementById('tooltip').style.opacity = '0';
+                });
+
+                container.appendChild(div);
+            });
+        }
+
+        function updateBreadcrumb() {
+            const breadcrumb = document.getElementById('breadcrumb');
+            if (currentLevel === budgetData) {
+                breadcrumb.innerHTML = '<span onclick="resetView()">All Departments</span>';
+            } else {
+                breadcrumb.innerHTML = `
+                    <span onclick="resetView()">All Departments</span> >
+                    <span>${currentLevel.name}</span>
+                `;
+            }
+        }
+
+        function resetView() {
+            currentLevel = budgetData;
+            updateBreadcrumb();
+            drawTreemap();
+        }
+
+        function sortBySize() {
+            if (currentLevel.children) {
+                currentLevel.children.sort((a, b) => b.value - a.value);
+                drawTreemap();
+            }
+        }
+
+        function sortByName() {
+            if (currentLevel.children) {
+                currentLevel.children.sort((a, b) => a.name.localeCompare(b.name));
+                drawTreemap();
+            }
+        }
+
+        window.addEventListener('load', drawTreemap);
+        window.addEventListener('resize', drawTreemap);
+    </script>
+</body>
+</html>

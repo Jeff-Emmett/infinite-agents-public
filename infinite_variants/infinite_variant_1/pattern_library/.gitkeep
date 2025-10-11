@@ -1,0 +1,11 @@
+# This directory stores generated pattern library files
+
+Pattern library files are generated automatically by the extract-patterns command.
+
+Example:
+- patterns.json (main pattern library)
+- web_patterns.json (extracted from web-enhanced iterations)
+- custom_patterns.json (manually curated patterns)
+
+These files are gitignored by default (see .gitignore).
+Use pattern_library_template.json in the parent directory as a reference.

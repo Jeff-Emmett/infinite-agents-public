@@ -1,0 +1,4 @@
+{
+  "allowed_tools": ["Write", "MultiEdit", "Edit", "Bash", "Read", "Glob", "Grep", "WebFetch", "WebSearch"],
+  "description": "Configuration-driven infinite loop orchestration system with chain prompting"
+}

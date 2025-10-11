@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organic Growth Visualization - Iteration 2</title>
+    <!--
+    Visualization: organic (Iteration 2)
+
+    Theme: organic growth
+    Unique Characteristics: Branching tree structures with natural growth simulation
+    Creative Direction: organic
+
+    Generated: 2025-10-10T14:32:00Z
+    Template: code-generator
+    Spec: specs/example_spec.md
+    -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d5016;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #4a7c21;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        #canvas {
+            width: 100%;
+            height: 500px;
+            cursor: crosshair;
+            border-radius: 8px;
+            background: linear-gradient(to bottom, #87ceeb 0%, #e8f5e9 100%);
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-group label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 150px;
+        }
+
+        .legend {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f1f8e9;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #33691e;
+        }
+
+        .legend-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2d5016;
+        }
+
+        .legend-item {
+            margin: 5px 0;
+        }
+
+        .stats {
+            margin-top: 15px;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #2d5016;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #4caf50;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Organic Growth Simulator</h1>
+        <p class="subtitle">Interactive branching tree structures with natural growth patterns</p>
+
+        <svg id="canvas"></svg>
+
+        <div class="controls">
+            <button id="growBtn">Grow New Tree</button>
+            <button id="clearBtn">Clear Canvas</button>
+            <div class="control-group">
+                <label>Branch Angle: <span id="angleValue">25</span>°</label>
+                <input type="range" id="angle" min="10" max="45" value="25">
+            </div>
+            <div class="control-group">
+                <label>Branch Depth: <span id="depthValue">8</span></label>
+                <input type="range" id="depth" min="4" max="12" value="8">
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-value" id="branchCount">0</span>
+                <span class="stat-label">Branches</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="treeCount">0</span>
+                <span class="stat-label">Trees</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="totalLength">0</span>
+                <span class="stat-label">Total Length</span>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-title">Interaction Guide</div>
+            <div class="legend-item">• Click "Grow New Tree" or click anywhere on canvas to plant a tree</div>
+            <div class="legend-item">• Adjust branch angle to change tree shape (narrow to wide)</div>
+            <div class="legend-item">• Adjust branch depth to control growth complexity</div>
+            <div class="legend-item">• Each tree has unique growth pattern based on natural randomness</div>
+            <div class="legend-item">• Hover over branches to see them highlighted</div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration and state
+        const config = {
+            width: 0,
+            height: 0,
+            branchAngle: 25,
+            maxDepth: 8,
+            branchLength: 80,
+            branchShrink: 0.7,
+            totalBranches: 0,
+            totalTrees: 0,
+            totalLength: 0
+        };
+
+        // DOM elements
+        const svg = document.getElementById('canvas');
+        const angleSlider = document.getElementById('angle');
+        const depthSlider = document.getElementById('depth');
+        const growBtn = document.getElementById('growBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        // Update canvas dimensions
+        function updateDimensions() {
+            const rect = svg.getBoundingClientRect();
+            config.width = rect.width;
+            config.height = rect.height;
+            svg.setAttribute('width', config.width);
+            svg.setAttribute('height', config.height);
+        }
+
+        // Recursive tree growing algorithm
+        function growBranch(x, y, length, angle, depth, parentColor) {
+            if (depth === 0) return;
+
+            // Calculate end point of branch
+            const endX = x + length * Math.cos(angle * Math.PI / 180);
+            const endY = y - length * Math.sin(angle * Math.PI / 180);
+
+            // Branch thickness decreases with depth
+            const thickness = depth * 0.8;
+
+            // Color evolves from brown (trunk) to green (leaves)
+            const colorProgress = 1 - (depth / config.maxDepth);
+            const hue = 30 + colorProgress * 90; // 30 (brown) to 120 (green)
+            const saturation = 60 + colorProgress * 30;
+            const lightness = 35 + colorProgress * 30;
+            const color = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+
+            // Create branch line
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', x);
+            line.setAttribute('y1', y);
+            line.setAttribute('x2', endX);
+            line.setAttribute('y2', endY);
+            line.setAttribute('stroke', color);
+            line.setAttribute('stroke-width', thickness);
+            line.setAttribute('stroke-linecap', 'round');
+            line.setAttribute('opacity', '0.8');
+
+            // Store original stroke for hover effect
+            line.dataset.originalStroke = color;
+
+            // Hover effects
+            line.addEventListener('mouseenter', (e) => {
+                e.target.setAttribute('stroke', '#ffd700');
+                e.target.setAttribute('opacity', '1');
+                e.target.setAttribute('stroke-width', thickness + 1);
+            });
+
+            line.addEventListener('mouseleave', (e) => {
+                e.target.setAttribute('stroke', e.target.dataset.originalStroke);
+                e.target.setAttribute('opacity', '0.8');
+                e.target.setAttribute('stroke-width', thickness);
+            });
+
+            svg.appendChild(line);
+
+            // Update statistics
+            config.totalBranches++;
+            config.totalLength += Math.round(length);
+
+            // Natural variation in branch angles (±15% randomness)
+            const angleVariation = (Math.random() - 0.5) * 0.3 * config.branchAngle;
+            const leftAngle = angle + config.branchAngle + angleVariation;
+            const rightAngle = angle - config.branchAngle - angleVariation;
+
+            // Natural variation in branch length (±20% randomness)
+            const lengthVariation = 0.8 + Math.random() * 0.4;
+            const newLength = length * config.branchShrink * lengthVariation;
+
+            // Grow sub-branches recursively
+            growBranch(endX, endY, newLength, leftAngle, depth - 1, color);
+            growBranch(endX, endY, newLength, rightAngle, depth - 1, color);
+        }
+
+        // Plant a tree at specified coordinates
+        function plantTree(x, y) {
+            growBranch(x, y, config.branchLength, 90, config.maxDepth, '#8b4513');
+            config.totalTrees++;
+            updateStats();
+        }
+
+        // Update statistics display
+        function updateStats() {
+            document.getElementById('branchCount').textContent = config.totalBranches;
+            document.getElementById('treeCount').textContent = config.totalTrees;
+            document.getElementById('totalLength').textContent = config.totalLength;
+        }
+
+        // Clear canvas
+        function clearCanvas() {
+            svg.innerHTML = '';
+            config.totalBranches = 0;
+            config.totalTrees = 0;
+            config.totalLength = 0;
+            updateStats();
+        }
+
+        // Event Listeners
+        angleSlider.addEventListener('input', (e) => {
+            config.branchAngle = parseInt(e.target.value);
+            document.getElementById('angleValue').textContent = config.branchAngle;
+        });
+
+        depthSlider.addEventListener('input', (e) => {
+            config.maxDepth = parseInt(e.target.value);
+            document.getElementById('depthValue').textContent = config.maxDepth;
+        });
+
+        growBtn.addEventListener('click', () => {
+            // Plant tree at random x position, bottom of canvas
+            const x = Math.random() * (config.width - 200) + 100;
+            plantTree(x, config.height - 50);
+        });
+
+        clearBtn.addEventListener('click', clearCanvas);
+
+        // Click on canvas to plant tree
+        svg.addEventListener('click', (e) => {
+            const rect = svg.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            plantTree(x, y);
+        });
+
+        window.addEventListener('resize', () => {
+            updateDimensions();
+        });
+
+        // Initialize
+        updateDimensions();
+        updateStats();
+
+        // Plant initial tree in center
+        setTimeout(() => {
+            plantTree(config.width / 2, config.height - 50);
+        }, 100);
+    </script>
+</body>
+</html>

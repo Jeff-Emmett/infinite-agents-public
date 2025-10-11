@@ -1,0 +1,14 @@
+{
+  "allowedTools": [
+    "Write",
+    "Edit",
+    "Bash",
+    "Read",
+    "Glob",
+    "Grep",
+    "Task",
+    "WebFetch",
+    "WebSearch"
+  ],
+  "description": "Infinite Agentic Loop with Rich Utility Commands Ecosystem - Permissions for orchestration and utility commands"
+}

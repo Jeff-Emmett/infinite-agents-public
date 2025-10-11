@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Stock Chart</title>
+    <style>
+        body {
+            background: #f0f0f0;
+            font-family: Arial;
+            padding: 20px;
+        }
+        #chart {
+            background: white;
+            padding: 20px;
+            width: 800px;
+            height: 400px;
+        }
+        button {
+            margin: 5px;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!--
+    Visualization: Stock Prices
+    Iteration: 004
+    Creative Direction: Basic stock chart
+    Data Source: Random stock data
+    Key Features:
+    - Shows stock data
+    - Has buttons
+
+    Quality Self-Assessment:
+    - Technical: Low - minimal error handling, poor code organization, inefficient rendering
+    - Creative: Low - generic stock chart, no unique elements
+    - Compliance: Partial - meets basic requirements but lacks polish and some features
+    -->
+
+    <h1>Stock Chart</h1>
+    <button onclick="update()">Update</button>
+    <button onclick="reset()">Reset</button>
+
+    <div id="chart"></div>
+
+    <script>
+        var data = [];
+        var x = 0;
+
+        // make some data
+        for (var i = 0; i < 30; i++) {
+            data.push({
+                x: i,
+                y: Math.random() * 100
+            });
+        }
+
+        function draw() {
+            var chart = document.getElementById('chart');
+            chart.innerHTML = '<canvas id="c" width="760" height="360"></canvas>';
+            var canvas = document.getElementById('c');
+            var ctx = canvas.getContext('2d');
+
+            ctx.beginPath();
+            ctx.moveTo(0, 360);
+
+            for (var i = 0; i < data.length; i++) {
+                var xpos = (i / data.length) * 760;
+                var ypos = 360 - (data[i].y / 100) * 360;
+                ctx.lineTo(xpos, ypos);
+            }
+
+            ctx.strokeStyle = 'blue';
+            ctx.stroke();
+
+            // draw points
+            for (var i = 0; i < data.length; i++) {
+                var xpos = (i / data.length) * 760;
+                var ypos = 360 - (data[i].y / 100) * 360;
+                ctx.beginPath();
+                ctx.arc(xpos, ypos, 3, 0, Math.PI * 2);
+                ctx.fillStyle = 'red';
+                ctx.fill();
+            }
+        }
+
+        function update() {
+            data.push({
+                x: data.length,
+                y: Math.random() * 100
+            });
+            draw();
+        }
+
+        function reset() {
+            data = [];
+            for (var i = 0; i < 30; i++) {
+                data.push({
+                    x: i,
+                    y: Math.random() * 100
+                });
+            }
+            draw();
+        }
+
+        draw();
+    </script>
+</body>
+</html>

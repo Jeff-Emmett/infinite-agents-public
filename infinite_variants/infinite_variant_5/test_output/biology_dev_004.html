@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNA Sequence Visualization</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #2d1b4e 0%, #1a0f2e 100%);
+            color: #e0e0e0;
+        }
+
+        #container {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 5px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(90deg, #00f5a0 0%, #00d9f5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            opacity: 0.7;
+            margin-bottom: 30px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #chart {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(0, 245, 160, 0.2);
+        }
+
+        .base {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .base text {
+            font-size: 18px;
+            font-weight: bold;
+            text-anchor: middle;
+            dominant-baseline: central;
+            pointer-events: none;
+        }
+
+        .base rect {
+            stroke-width: 2;
+            rx: 3;
+        }
+
+        .base.A rect { fill: #00f5a0; stroke: #00f5a0; }
+        .base.T rect { fill: #ff006e; stroke: #ff006e; }
+        .base.C rect { fill: #00d9f5; stroke: #00d9f5; }
+        .base.G rect { fill: #ffbe0b; stroke: #ffbe0b; }
+
+        .base.A text { fill: #001a10; }
+        .base.T text { fill: #1a0009; }
+        .base.C text { fill: #001a1a; }
+        .base.G text { fill: #1a1500; }
+
+        .base:hover rect {
+            filter: brightness(1.3);
+            stroke-width: 3;
+        }
+
+        .bond {
+            stroke: rgba(224, 224, 224, 0.3);
+            stroke-width: 2;
+            stroke-dasharray: 5,5;
+        }
+
+        .bond.double {
+            stroke-width: 3;
+        }
+
+        .bond.triple {
+            stroke-width: 4;
+        }
+
+        .helix-line {
+            stroke: rgba(0, 245, 160, 0.2);
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .info-panel {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 245, 160, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .sequence-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            margin: 10px 20px;
+        }
+
+        .info-label {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #00f5a0;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-box {
+            width: 25px;
+            height: 25px;
+            border-radius: 3px;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #00f5a0;
+            border-radius: 8px;
+            padding: 12px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<!--
+Visualization: DNA Sequence Visualization
+Iteration: 4
+Theme: Biological Systems
+Chart Type: DNA Double Helix Representation
+Data Domain: Molecular Biology
+Techniques Used: Base pair rendering, hydrogen bonds, complementary pairing, sequence analysis
+Web Source: N/A (baseline visualization)
+Generated: 2025-10-10
+Configuration Profile: development
+Uniqueness Score: 0.82 (differs in: chart type, data domain, color scheme, scientific visualization, layout)
+-->
+
+<div id="container">
+    <h1>DNA Sequence Analyzer</h1>
+    <p class="subtitle">Double helix visualization with base pair analysis</p>
+    <div id="chart"></div>
+    <div class="tooltip"></div>
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-box" style="background: #00f5a0;"></div>
+            <span>Adenine (A)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-box" style="background: #ff006e;"></div>
+            <span>Thymine (T)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-box" style="background: #00d9f5;"></div>
+            <span>Cytosine (C)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-box" style="background: #ffbe0b;"></div>
+            <span>Guanine (G)</span>
+        </div>
+    </div>
+    <div class="info-panel">
+        <div class="sequence-info">
+            <div class="info-item">
+                <div class="info-label">Sequence Length</div>
+                <div class="info-value" id="seq-length">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">GC Content</div>
+                <div class="info-value" id="gc-content">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">AT Pairs</div>
+                <div class="info-value" id="at-pairs">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">GC Pairs</div>
+                <div class="info-value" id="gc-pairs">-</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Generate random DNA sequence with complementary strand
+    function generateDNASequence(length) {
+        const bases = ['A', 'T', 'C', 'G'];
+        const complement = {'A': 'T', 'T': 'A', 'C': 'G', 'G': 'C'};
+        const sequence = [];
+
+        for (let i = 0; i < length; i++) {
+            const base = bases[Math.floor(Math.random() * bases.length)];
+            sequence.push({
+                position: i,
+                strand1: base,
+                strand2: complement[base],
+                bonds: (base === 'A' || base === 'T') ? 2 : 3
+            });
+        }
+        return sequence;
+    }
+
+    const sequence = generateDNASequence(25);
+
+    // Calculate statistics
+    const length = sequence.length;
+    const gcCount = sequence.filter(d => d.strand1 === 'G' || d.strand1 === 'C').length;
+    const atPairs = sequence.filter(d => d.strand1 === 'A' || d.strand1 === 'T').length;
+    const gcContent = ((gcCount / length) * 100).toFixed(1);
+
+    document.getElementById('seq-length').textContent = `${length} bp`;
+    document.getElementById('gc-content').textContent = `${gcContent}%`;
+    document.getElementById('at-pairs').textContent = atPairs;
+    document.getElementById('gc-pairs').textContent = gcCount;
+
+    // Dimensions
+    const margin = {top: 40, right: 40, bottom: 40, left: 40};
+    const baseSize = 45;
+    const strandSpacing = 80;
+    const width = Math.min(1400, (sequence.length * baseSize) + margin.left + margin.right);
+    const height = 300;
+
+    // Create SVG
+    const svg = d3.select("#chart")
+        .append("svg")
+        .attr("width", width)
+        .attr("height", height)
+        .append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    const chartWidth = width - margin.left - margin.right;
+
+    // Helix curves
+    const helixPath1 = d3.line()
+        .x((d, i) => (chartWidth / (sequence.length - 1)) * i)
+        .y((d, i) => Math.sin(i * 0.5) * 20 + 50)
+        .curve(d3.curveBasis);
+
+    const helixPath2 = d3.line()
+        .x((d, i) => (chartWidth / (sequence.length - 1)) * i)
+        .y((d, i) => -Math.sin(i * 0.5) * 20 + 150)
+        .curve(d3.curveBasis);
+
+    svg.append("path")
+        .datum(sequence)
+        .attr("class", "helix-line")
+        .attr("d", helixPath1);
+
+    svg.append("path")
+        .datum(sequence)
+        .attr("class", "helix-line")
+        .attr("d", helixPath2);
+
+    // Hydrogen bonds
+    sequence.forEach((d, i) => {
+        const x = (chartWidth / (sequence.length - 1)) * i;
+        const y1 = Math.sin(i * 0.5) * 20 + 50;
+        const y2 = -Math.sin(i * 0.5) * 20 + 150;
+
+        svg.append("line")
+            .attr("class", `bond ${d.bonds === 2 ? 'double' : 'triple'}`)
+            .attr("x1", x)
+            .attr("x2", x)
+            .attr("y1", y1 + 15)
+            .attr("y2", y2 - 15);
+    });
+
+    // Tooltip
+    const tooltip = d3.select(".tooltip");
+
+    // Base pairs - Strand 1
+    const strand1 = svg.selectAll(".base-strand1")
+        .data(sequence)
+        .enter()
+        .append("g")
+        .attr("class", d => `base ${d.strand1}`)
+        .attr("transform", (d, i) => {
+            const x = (chartWidth / (sequence.length - 1)) * i;
+            const y = Math.sin(i * 0.5) * 20 + 50;
+            return `translate(${x},${y})`;
+        });
+
+    strand1.append("rect")
+        .attr("x", -15)
+        .attr("y", -15)
+        .attr("width", 30)
+        .attr("height", 30);
+
+    strand1.append("text")
+        .text(d => d.strand1);
+
+    // Base pairs - Strand 2
+    const strand2 = svg.selectAll(".base-strand2")
+        .data(sequence)
+        .enter()
+        .append("g")
+        .attr("class", d => `base ${d.strand2}`)
+        .attr("transform", (d, i) => {
+            const x = (chartWidth / (sequence.length - 1)) * i;
+            const y = -Math.sin(i * 0.5) * 20 + 150;
+            return `translate(${x},${y})`;
+        });
+
+    strand2.append("rect")
+        .attr("x", -15)
+        .attr("y", -15)
+        .attr("width", 30)
+        .attr("height", 30);
+
+    strand2.append("text")
+        .text(d => d.strand2);
+
+    // Interactions
+    function showTooltip(event, d, strand) {
+        const bondType = d.bonds === 2 ? 'Double' : 'Triple';
+        const pairType = (d.strand1 === 'A' || d.strand1 === 'T') ? 'AT' : 'GC';
+
+        tooltip
+            .style("opacity", 1)
+            .html(`
+                <div><strong>Position:</strong> ${d.position + 1}</div>
+                <div><strong>Base Pair:</strong> ${d.strand1}-${d.strand2}</div>
+                <div><strong>Pair Type:</strong> ${pairType}</div>
+                <div><strong>H-Bonds:</strong> ${bondType} (${d.bonds})</div>
+                <div><strong>Strand:</strong> ${strand}</div>
+            `)
+            .style("left", (event.pageX + 15) + "px")
+            .style("top", (event.pageY - 15) + "px");
+    }
+
+    function hideTooltip() {
+        tooltip.style("opacity", 0);
+    }
+
+    strand1.on("mouseover", (event, d) => showTooltip(event, d, "Leading (5' → 3')"))
+          .on("mouseout", hideTooltip);
+
+    strand2.on("mouseover", (event, d) => showTooltip(event, d, "Lagging (3' → 5')"))
+          .on("mouseout", hideTooltip);
+
+    // Position labels
+    svg.selectAll(".position-label")
+        .data(sequence.filter((d, i) => i % 5 === 0))
+        .enter()
+        .append("text")
+        .attr("class", "position-label")
+        .attr("x", (d, i) => (chartWidth / (sequence.length - 1)) * (i * 5))
+        .attr("y", 220)
+        .attr("text-anchor", "middle")
+        .style("fill", "#888")
+        .style("font-size", "11px")
+        .text((d, i) => i * 5 + 1);
+</script>
+</body>
+</html>

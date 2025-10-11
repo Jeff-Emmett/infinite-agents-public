@@ -1,0 +1,5 @@
+{
+  "allowedCommands": ["Write", "Edit", "Bash", "Read", "Glob", "Grep", "WebFetch", "WebSearch"],
+  "description": "Meta-Level Self-Improvement System - Permissions for self-improving infinite loop variant",
+  "version": "1.0.0"
+}

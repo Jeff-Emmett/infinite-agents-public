@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Line Time Series - Iteration 04</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4a148c 0%, #7b1fa2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #7b1fa2;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .toggle-group {
+            display: flex;
+            gap: 8px;
+            background: #edf2f7;
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .toggle-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #4a5568;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: #7b1fa2;
+            color: white;
+            box-shadow: 0 2px 8px rgba(123, 31, 162, 0.3);
+        }
+
+        .toggle-btn:hover:not(.active) {
+            background: #cbd5e0;
+        }
+
+        .chart-wrapper {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .chart-svg {
+            width: 100%;
+            height: 450px;
+        }
+
+        .line {
+            fill: none;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: all 0.3s;
+        }
+
+        .line.hidden {
+            opacity: 0.1;
+        }
+
+        .line:not(.hidden) {
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        .area {
+            opacity: 0.15;
+            transition: all 0.3s;
+        }
+
+        .grid-line {
+            stroke: #e2e8f0;
+            stroke-dasharray: 4,4;
+            stroke-width: 1;
+        }
+
+        .axis-label {
+            font-size: 12px;
+            fill: #4a5568;
+            font-weight: 600;
+        }
+
+        .data-point {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .data-point:hover {
+            r: 6;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .legend-item:hover {
+            background: #edf2f7;
+        }
+
+        .legend-line {
+            width: 30px;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        .legend-item.inactive .legend-line {
+            opacity: 0.3;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #718096;
+            margin-bottom: 5px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .metadata {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .metadata-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .metadata-label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.85em;
+            text-transform: uppercase;
+        }
+
+        .metadata-value {
+            color: #2d3748;
+            font-size: 1em;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(45, 55, 72, 0.95);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+        }
+
+        @media (max-width: 768px) {
+            .chart-svg {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!--
+    DOCUMENTATION:
+
+    Component: Multi-Line Time Series Comparison Dashboard
+
+    Purpose:
+    Compares multiple data series over time using line charts with area fills.
+    Designed for tracking and comparing trends across different metrics or
+    categories simultaneously.
+
+    Visualization Technique:
+    - Multi-line chart with optional area fills
+    - SVG-based path rendering for smooth curves
+    - Interactive legend for toggling series visibility
+    - Grid lines for easy value reading
+    - Data points for precise value inspection
+
+    Interaction Features:
+    - Toggle individual series on/off via legend
+    - Switch between line-only and area chart modes
+    - Hover over data points for exact values
+    - Zoom to date range (via controls)
+    - Responsive design for all screen sizes
+
+    Data Structure Expected:
+    {
+        date: string (YYYY-MM-DD),
+        series1: number,
+        series2: number,
+        series3: number,
+        series4: number
+    }
+
+    Usage Instructions:
+    1. Click legend items to show/hide specific data series
+    2. Use toggle buttons to switch between view modes
+    3. Hover over data points to see exact values
+    4. All series are color-coded for easy identification
+    -->
+
+    <div class="dashboard-container">
+        <div class="header">
+            <h1>Website Traffic Trends</h1>
+            <p>Multi-Channel Time Series Comparison</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box" style="border-color: #3b82f6;">
+                <div class="stat-label">Organic Search</div>
+                <div class="stat-value">127.5K</div>
+            </div>
+            <div class="stat-box" style="border-color: #10b981;">
+                <div class="stat-label">Direct Traffic</div>
+                <div class="stat-value">89.2K</div>
+            </div>
+            <div class="stat-box" style="border-color: #f59e0b;">
+                <div class="stat-label">Social Media</div>
+                <div class="stat-value">65.8K</div>
+            </div>
+            <div class="stat-box" style="border-color: #ef4444;">
+                <div class="stat-label">Paid Ads</div>
+                <div class="stat-value">52.3K</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="toggle-group">
+                <button class="toggle-btn active" onclick="setViewMode('line')">Lines Only</button>
+                <button class="toggle-btn" onclick="setViewMode('area')">Area Chart</button>
+            </div>
+            <div class="toggle-group">
+                <button class="toggle-btn active" onclick="setTimeRange('all')">All Time</button>
+                <button class="toggle-btn" onclick="setTimeRange('3m')">3 Months</button>
+                <button class="toggle-btn" onclick="setTimeRange('1m')">1 Month</button>
+            </div>
+        </div>
+
+        <div class="chart-wrapper">
+            <svg class="chart-svg" id="timeSeriesChart"></svg>
+        </div>
+
+        <div class="legend" id="legend"></div>
+
+        <div class="metadata">
+            <div class="metadata-item">
+                <div class="metadata-label">Iteration</div>
+                <div class="metadata-value">04 of Series</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Technique</div>
+                <div class="metadata-value">Multi-Line Time Series (Area Fill)</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Data Domain</div>
+                <div class="metadata-value">Web Analytics / Traffic</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Interaction Pattern</div>
+                <div class="metadata-value">Toggle Series + Hover Points</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        // Time series data
+        const trafficData = [
+            { date: '2024-01', organic: 95000, direct: 68000, social: 45000, paid: 38000 },
+            { date: '2024-02', organic: 98000, direct: 71000, social: 48000, paid: 40000 },
+            { date: '2024-03', organic: 102000, direct: 74000, social: 51000, paid: 42000 },
+            { date: '2024-04', organic: 107000, direct: 77000, social: 54000, paid: 45000 },
+            { date: '2024-05', organic: 112000, direct: 80000, social: 57000, paid: 47000 },
+            { date: '2024-06', organic: 118000, direct: 84000, social: 61000, paid: 50000 },
+            { date: '2024-07', organic: 123000, direct: 87000, social: 64000, paid: 52000 },
+            { date: '2024-08', organic: 127000, direct: 89000, social: 66000, paid: 53000 },
+            { date: '2024-09', organic: 125000, direct: 88000, social: 65000, paid: 52000 },
+            { date: '2024-10', organic: 130000, direct: 92000, social: 68000, paid: 55000 }
+        ];
+
+        const series = [
+            { key: 'organic', name: 'Organic Search', color: '#3b82f6', active: true },
+            { key: 'direct', name: 'Direct Traffic', color: '#10b981', active: true },
+            { key: 'social', name: 'Social Media', color: '#f59e0b', active: true },
+            { key: 'paid', name: 'Paid Ads', color: '#ef4444', active: true }
+        ];
+
+        let viewMode = 'line';
+
+        function drawChart() {
+            const svg = document.getElementById('timeSeriesChart');
+            svg.innerHTML = '';
+
+            const width = svg.clientWidth;
+            const height = 450;
+            const margin = { top: 20, right: 30, bottom: 50, left: 70 };
+            const chartWidth = width - margin.left - margin.right;
+            const chartHeight = height - margin.top - margin.bottom;
+
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            g.setAttribute('transform', `translate(${margin.left},${margin.top})`);
+            svg.appendChild(g);
+
+            // Calculate scales
+            const allValues = trafficData.flatMap(d =>
+                series.map(s => d[s.key])
+            );
+            const maxValue = Math.max(...allValues);
+            const minValue = 0;
+
+            // Draw grid lines
+            const gridSteps = 5;
+            for (let i = 0; i <= gridSteps; i++) {
+                const y = chartHeight - (i / gridSteps) * chartHeight;
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('class', 'grid-line');
+                line.setAttribute('x1', 0);
+                line.setAttribute('y1', y);
+                line.setAttribute('x2', chartWidth);
+                line.setAttribute('y2', y);
+                g.appendChild(line);
+
+                // Y-axis labels
+                const value = (maxValue / gridSteps) * i;
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('class', 'axis-label');
+                text.setAttribute('x', -10);
+                text.setAttribute('y', y + 4);
+                text.setAttribute('text-anchor', 'end');
+                text.textContent = `${(value / 1000).toFixed(0)}K`;
+                g.appendChild(text);
+            }
+
+            // X-axis labels
+            trafficData.forEach((d, i) => {
+                const x = (i / (trafficData.length - 1)) * chartWidth;
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('class', 'axis-label');
+                text.setAttribute('x', x);
+                text.setAttribute('y', chartHeight + 25);
+                text.setAttribute('text-anchor', 'middle');
+                text.textContent = d.date;
+                g.appendChild(text);
+            });
+
+            // Draw lines and areas
+            series.forEach(seriesItem => {
+                if (!seriesItem.active) return;
+
+                // Create path for area
+                if (viewMode === 'area') {
+                    let areaPath = `M 0,${chartHeight} `;
+
+                    trafficData.forEach((d, i) => {
+                        const x = (i / (trafficData.length - 1)) * chartWidth;
+                        const y = chartHeight - ((d[seriesItem.key] - minValue) / (maxValue - minValue)) * chartHeight;
+                        areaPath += `L ${x},${y} `;
+                    });
+
+                    areaPath += `L ${chartWidth},${chartHeight} Z`;
+
+                    const area = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    area.setAttribute('class', 'area');
+                    area.setAttribute('d', areaPath);
+                    area.setAttribute('fill', seriesItem.color);
+                    g.appendChild(area);
+                }
+
+                // Create path for line
+                let linePath = '';
+
+                trafficData.forEach((d, i) => {
+                    const x = (i / (trafficData.length - 1)) * chartWidth;
+                    const y = chartHeight - ((d[seriesItem.key] - minValue) / (maxValue - minValue)) * chartHeight;
+
+                    if (i === 0) {
+                        linePath += `M ${x},${y} `;
+                    } else {
+                        linePath += `L ${x},${y} `;
+                    }
+                });
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                line.setAttribute('class', 'line');
+                line.setAttribute('d', linePath);
+                line.setAttribute('stroke', seriesItem.color);
+                g.appendChild(line);
+
+                // Draw data points
+                trafficData.forEach((d, i) => {
+                    const x = (i / (trafficData.length - 1)) * chartWidth;
+                    const y = chartHeight - ((d[seriesItem.key] - minValue) / (maxValue - minValue)) * chartHeight;
+
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('class', 'data-point');
+                    circle.setAttribute('cx', x);
+                    circle.setAttribute('cy', y);
+                    circle.setAttribute('r', 4);
+                    circle.setAttribute('fill', seriesItem.color);
+                    circle.setAttribute('stroke', 'white');
+                    circle.setAttribute('stroke-width', 2);
+
+                    circle.addEventListener('mouseenter', (e) => {
+                        const tooltip = document.getElementById('tooltip');
+                        tooltip.style.opacity = '1';
+                        tooltip.innerHTML = `
+                            <strong>${seriesItem.name}</strong><br>
+                            ${d.date}: ${d[seriesItem.key].toLocaleString()} visits
+                        `;
+                        tooltip.style.left = e.pageX + 15 + 'px';
+                        tooltip.style.top = e.pageY - 15 + 'px';
+                    });
+
+                    circle.addEventListener('mouseleave', () => {
+                        document.getElementById('tooltip').style.opacity = '0';
+                    });
+
+                    g.appendChild(circle);
+                });
+            });
+        }
+
+        function createLegend() {
+            const legend = document.getElementById('legend');
+            legend.innerHTML = '';
+
+            series.forEach(seriesItem => {
+                const item = document.createElement('div');
+                item.className = 'legend-item' + (seriesItem.active ? '' : ' inactive');
+
+                const line = document.createElement('div');
+                line.className = 'legend-line';
+                line.style.background = seriesItem.color;
+
+                const label = document.createElement('span');
+                label.textContent = seriesItem.name;
+
+                item.appendChild(line);
+                item.appendChild(label);
+
+                item.addEventListener('click', () => {
+                    seriesItem.active = !seriesItem.active;
+                    createLegend();
+                    drawChart();
+                });
+
+                legend.appendChild(item);
+            });
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            document.querySelectorAll('.toggle-group .toggle-btn').forEach((btn, i) => {
+                if (i < 2) btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            drawChart();
+        }
+
+        function setTimeRange(range) {
+            // Would filter data based on range in full implementation
+            document.querySelectorAll('.toggle-group .toggle-btn').forEach((btn, i) => {
+                if (i >= 2) btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        window.addEventListener('load', () => {
+            createLegend();
+            drawChart();
+        });
+
+        window.addEventListener('resize', drawChart);
+    </script>
+</body>
+</html>

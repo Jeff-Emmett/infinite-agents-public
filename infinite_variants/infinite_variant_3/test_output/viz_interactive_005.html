@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Network Visualization - Iteration 5</title>
+    <!--
+    Visualization: interactive network (Iteration 5)
+
+    Theme: interactive network
+    Unique Characteristics: Force-directed graph with node manipulation and connection discovery
+    Creative Direction: interactive
+
+    Generated: 2025-10-10T14:38:00Z
+    Template: code-generator
+    Spec: specs/example_spec.md
+    -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3c72;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        #canvas {
+            width: 100%;
+            height: 500px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            cursor: grab;
+        }
+
+        #canvas.dragging {
+            cursor: grabbing;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #7e22ce;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #6b21a8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(126, 34, 206, 0.3);
+        }
+
+        button.secondary {
+            background: #2a5298;
+        }
+
+        button.secondary:hover {
+            background: #1e3c72;
+        }
+
+        .info-panel {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .info-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #7e22ce;
+        }
+
+        .legend {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .legend-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+
+        .legend-item {
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Interactive Network Graph</h1>
+        <p class="subtitle">Force-directed visualization with draggable nodes and dynamic connections</p>
+
+        <svg id="canvas"></svg>
+
+        <div class="controls">
+            <button id="addNodeBtn">Add Node</button>
+            <button id="addLinkBtn">Add Random Link</button>
+            <button id="resetBtn" class="secondary">Reset Graph</button>
+            <button id="layoutBtn" class="secondary">Re-layout</button>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-item">
+                <span class="info-label">Nodes</span>
+                <span class="info-value" id="nodeCount">0</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Connections</span>
+                <span class="info-value" id="linkCount">0</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Selected</span>
+                <span class="info-value" id="selectedNode">None</span>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-title">Interaction Guide</div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: #7e22ce;"></span>
+                Drag nodes to reposition them in the network
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: #2a5298;"></span>
+                Click nodes to select and see connections
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: #f59e0b;"></span>
+                Double-click nodes to remove them
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background: #10b981;"></span>
+                Force-directed physics automatically organizes the graph
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const config = {
+            width: 0,
+            height: 0,
+            nodeRadius: 20,
+            linkDistance: 100,
+            linkStrength: 0.3,
+            repulsion: 500,
+            friction: 0.9,
+            centerForce: 0.05
+        };
+
+        // Graph data
+        const graph = {
+            nodes: [],
+            links: []
+        };
+
+        let selectedNode = null;
+        let draggedNode = null;
+        let isDragging = false;
+
+        // DOM elements
+        const svg = document.getElementById('canvas');
+
+        // Node class
+        class Node {
+            constructor(id, label) {
+                this.id = id;
+                this.label = label;
+                this.x = config.width / 2 + (Math.random() - 0.5) * 100;
+                this.y = config.height / 2 + (Math.random() - 0.5) * 100;
+                this.vx = 0;
+                this.vy = 0;
+                this.fixed = false;
+                this.group = Math.floor(Math.random() * 4);
+            }
+        }
+
+        // Link class
+        class Link {
+            constructor(source, target) {
+                this.source = source;
+                this.target = target;
+                this.strength = config.linkStrength;
+            }
+        }
+
+        // Initialize canvas
+        function updateDimensions() {
+            const rect = svg.getBoundingClientRect();
+            config.width = rect.width;
+            config.height = rect.height;
+            svg.setAttribute('width', config.width);
+            svg.setAttribute('height', config.height);
+        }
+
+        // Create initial graph
+        function initializeGraph() {
+            graph.nodes = [];
+            graph.links = [];
+
+            // Create initial nodes
+            const nodeLabels = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta', 'Theta'];
+            for (let i = 0; i < 8; i++) {
+                graph.nodes.push(new Node(i, nodeLabels[i]));
+            }
+
+            // Create random links
+            for (let i = 0; i < 10; i++) {
+                const source = graph.nodes[Math.floor(Math.random() * graph.nodes.length)];
+                const target = graph.nodes[Math.floor(Math.random() * graph.nodes.length)];
+                if (source !== target && !linkExists(source, target)) {
+                    graph.links.push(new Link(source, target));
+                }
+            }
+
+            updateStats();
+        }
+
+        // Check if link exists
+        function linkExists(source, target) {
+            return graph.links.some(link =>
+                (link.source === source && link.target === target) ||
+                (link.source === target && link.target === source)
+            );
+        }
+
+        // Physics simulation
+        function applyForces() {
+            // Center gravity
+            graph.nodes.forEach(node => {
+                if (!node.fixed) {
+                    const dx = config.width / 2 - node.x;
+                    const dy = config.height / 2 - node.y;
+                    node.vx += dx * config.centerForce;
+                    node.vy += dy * config.centerForce;
+                }
+            });
+
+            // Node repulsion
+            for (let i = 0; i < graph.nodes.length; i++) {
+                for (let j = i + 1; j < graph.nodes.length; j++) {
+                    const nodeA = graph.nodes[i];
+                    const nodeB = graph.nodes[j];
+
+                    const dx = nodeB.x - nodeA.x;
+                    const dy = nodeB.y - nodeA.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy) || 1;
+
+                    const force = config.repulsion / (distance * distance);
+                    const fx = (dx / distance) * force;
+                    const fy = (dy / distance) * force;
+
+                    if (!nodeA.fixed) {
+                        nodeA.vx -= fx;
+                        nodeA.vy -= fy;
+                    }
+                    if (!nodeB.fixed) {
+                        nodeB.vx += fx;
+                        nodeB.vy += fy;
+                    }
+                }
+            }
+
+            // Link attraction
+            graph.links.forEach(link => {
+                const dx = link.target.x - link.source.x;
+                const dy = link.target.y - link.source.y;
+                const distance = Math.sqrt(dx * dx + dy * dy) || 1;
+
+                const force = (distance - config.linkDistance) * link.strength;
+                const fx = (dx / distance) * force;
+                const fy = (dy / distance) * force;
+
+                if (!link.source.fixed) {
+                    link.source.vx += fx;
+                    link.source.vy += fy;
+                }
+                if (!link.target.fixed) {
+                    link.target.vx -= fx;
+                    link.target.vy -= fy;
+                }
+            });
+
+            // Update positions
+            graph.nodes.forEach(node => {
+                if (!node.fixed) {
+                    node.vx *= config.friction;
+                    node.vy *= config.friction;
+                    node.x += node.vx;
+                    node.y += node.vy;
+
+                    // Boundary constraints
+                    node.x = Math.max(config.nodeRadius, Math.min(config.width - config.nodeRadius, node.x));
+                    node.y = Math.max(config.nodeRadius, Math.min(config.height - config.nodeRadius, node.y));
+                }
+            });
+        }
+
+        // Render graph
+        function render() {
+            svg.innerHTML = '';
+
+            // Node colors by group
+            const colors = ['#7e22ce', '#2a5298', '#f59e0b', '#10b981'];
+
+            // Draw links
+            graph.links.forEach(link => {
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', link.source.x);
+                line.setAttribute('y1', link.source.y);
+                line.setAttribute('x2', link.target.x);
+                line.setAttribute('y2', link.target.y);
+                line.setAttribute('stroke', '#cbd5e1');
+                line.setAttribute('stroke-width', '2');
+                line.setAttribute('opacity', '0.6');
+
+                // Highlight if connected to selected node
+                if (selectedNode && (link.source === selectedNode || link.target === selectedNode)) {
+                    line.setAttribute('stroke', '#7e22ce');
+                    line.setAttribute('stroke-width', '3');
+                    line.setAttribute('opacity', '1');
+                }
+
+                svg.appendChild(line);
+            });
+
+            // Draw nodes
+            graph.nodes.forEach(node => {
+                const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', node.x);
+                circle.setAttribute('cy', node.y);
+                circle.setAttribute('r', config.nodeRadius);
+                circle.setAttribute('fill', colors[node.group]);
+                circle.setAttribute('stroke', '#fff');
+                circle.setAttribute('stroke-width', '3');
+
+                // Highlight if selected
+                if (node === selectedNode) {
+                    circle.setAttribute('stroke', '#fbbf24');
+                    circle.setAttribute('stroke-width', '4');
+                }
+
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', node.x);
+                text.setAttribute('y', node.y + 5);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('fill', '#fff');
+                text.setAttribute('font-size', '12');
+                text.setAttribute('font-weight', '600');
+                text.setAttribute('pointer-events', 'none');
+                text.textContent = node.label;
+
+                group.appendChild(circle);
+                group.appendChild(text);
+
+                // Node interaction
+                group.style.cursor = 'pointer';
+
+                group.addEventListener('mousedown', (e) => {
+                    draggedNode = node;
+                    node.fixed = true;
+                    isDragging = true;
+                    svg.classList.add('dragging');
+                    e.preventDefault();
+                });
+
+                group.addEventListener('click', () => {
+                    selectedNode = node;
+                    updateStats();
+                });
+
+                group.addEventListener('dblclick', () => {
+                    removeNode(node);
+                });
+
+                svg.appendChild(group);
+            });
+        }
+
+        // Animation loop
+        function animate() {
+            applyForces();
+            render();
+            requestAnimationFrame(animate);
+        }
+
+        // Mouse events for dragging
+        svg.addEventListener('mousemove', (e) => {
+            if (isDragging && draggedNode) {
+                const rect = svg.getBoundingClientRect();
+                draggedNode.x = e.clientX - rect.left;
+                draggedNode.y = e.clientY - rect.top;
+                draggedNode.vx = 0;
+                draggedNode.vy = 0;
+            }
+        });
+
+        svg.addEventListener('mouseup', () => {
+            if (draggedNode) {
+                draggedNode.fixed = false;
+                draggedNode = null;
+            }
+            isDragging = false;
+            svg.classList.remove('dragging');
+        });
+
+        svg.addEventListener('mouseleave', () => {
+            if (draggedNode) {
+                draggedNode.fixed = false;
+                draggedNode = null;
+            }
+            isDragging = false;
+            svg.classList.remove('dragging');
+        });
+
+        // Add node
+        function addNode() {
+            const id = graph.nodes.length;
+            const label = `N${id}`;
+            graph.nodes.push(new Node(id, label));
+            updateStats();
+        }
+
+        // Add link
+        function addRandomLink() {
+            if (graph.nodes.length < 2) return;
+
+            const source = graph.nodes[Math.floor(Math.random() * graph.nodes.length)];
+            const target = graph.nodes[Math.floor(Math.random() * graph.nodes.length)];
+
+            if (source !== target && !linkExists(source, target)) {
+                graph.links.push(new Link(source, target));
+                updateStats();
+            }
+        }
+
+        // Remove node
+        function removeNode(node) {
+            graph.nodes = graph.nodes.filter(n => n !== node);
+            graph.links = graph.links.filter(link => link.source !== node && link.target !== node);
+
+            if (selectedNode === node) {
+                selectedNode = null;
+            }
+
+            updateStats();
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('nodeCount').textContent = graph.nodes.length;
+            document.getElementById('linkCount').textContent = graph.links.length;
+            document.getElementById('selectedNode').textContent = selectedNode ? selectedNode.label : 'None';
+        }
+
+        // Event listeners
+        document.getElementById('addNodeBtn').addEventListener('click', addNode);
+        document.getElementById('addLinkBtn').addEventListener('click', addRandomLink);
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            initializeGraph();
+            selectedNode = null;
+        });
+        document.getElementById('layoutBtn').addEventListener('click', () => {
+            graph.nodes.forEach(node => {
+                node.vx = (Math.random() - 0.5) * 5;
+                node.vy = (Math.random() - 0.5) * 5;
+            });
+        });
+
+        window.addEventListener('resize', () => {
+            updateDimensions();
+        });
+
+        // Initialize
+        updateDimensions();
+        initializeGraph();
+        animate();
+    </script>
+</body>
+</html>

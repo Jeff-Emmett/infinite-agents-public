@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Market Candlestick Chart</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+        }
+
+        #container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: #16213e;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 5px;
+            color: #0f3460;
+            text-shadow: 0 0 20px rgba(15, 52, 96, 0.5);
+        }
+
+        .subtitle {
+            text-align: center;
+            opacity: 0.7;
+            margin-bottom: 30px;
+        }
+
+        #chart {
+            background: #0f1626;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .candle.up {
+            fill: #00d4aa;
+            stroke: #00d4aa;
+        }
+
+        .candle.down {
+            fill: #ff6b6b;
+            stroke: #ff6b6b;
+        }
+
+        .wick {
+            stroke-width: 1;
+        }
+
+        .axis text {
+            fill: #a8b2d1;
+            font-size: 11px;
+        }
+
+        .axis line, .axis path {
+            stroke: #2e3856;
+        }
+
+        .grid line {
+            stroke: #2e3856;
+            stroke-dasharray: 2,2;
+            opacity: 0.5;
+        }
+
+        .volume-bar.up {
+            fill: rgba(0, 212, 170, 0.3);
+        }
+
+        .volume-bar.down {
+            fill: rgba(255, 107, 107, 0.3);
+        }
+
+        .crosshair {
+            stroke: #a8b2d1;
+            stroke-width: 1;
+            stroke-dasharray: 4,4;
+            pointer-events: none;
+        }
+
+        .info-box {
+            position: absolute;
+            background: rgba(22, 33, 62, 0.95);
+            border: 1px solid #0f3460;
+            border-radius: 8px;
+            padding: 15px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 13px;
+        }
+
+        .info-box .label {
+            color: #a8b2d1;
+            margin-right: 8px;
+        }
+
+        .info-box .value {
+            font-weight: bold;
+        }
+
+        .info-box .up {
+            color: #00d4aa;
+        }
+
+        .info-box .down {
+            color: #ff6b6b;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(15, 22, 38, 0.5);
+            border-radius: 10px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #a8b2d1;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<!--
+Visualization: Stock Market Candlestick Chart
+Iteration: 3
+Theme: Financial Markets
+Chart Type: Candlestick Chart with Volume Bars
+Data Domain: Financial Data
+Techniques Used: Candlestick rendering, volume bars, crosshair interaction, price statistics
+Web Source: N/A (baseline visualization)
+Generated: 2025-10-10
+Configuration Profile: development
+Uniqueness Score: 0.78 (differs in: chart type, data domain, color scheme, interactions, visual style)
+-->
+
+<div id="container">
+    <h1>TechCorp Stock Analysis</h1>
+    <p class="subtitle">30-day price and volume trends</p>
+    <div id="chart"></div>
+    <div class="info-box"></div>
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value" id="stat-high">-</div>
+            <div class="stat-label">30-Day High</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="stat-low">-</div>
+            <div class="stat-label">30-Day Low</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="stat-avg">-</div>
+            <div class="stat-label">Average Price</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="stat-change">-</div>
+            <div class="stat-label">Total Change</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Generate sample stock data
+    function generateStockData(days) {
+        const data = [];
+        let price = 150;
+        const startDate = new Date('2024-09-01');
+
+        for (let i = 0; i < days; i++) {
+            const change = (Math.random() - 0.48) * 8;
+            const open = price;
+            const close = price + change;
+            const high = Math.max(open, close) + Math.random() * 3;
+            const low = Math.min(open, close) - Math.random() * 3;
+            const volume = Math.floor(Math.random() * 5000000) + 1000000;
+
+            data.push({
+                date: new Date(startDate.getTime() + i * 24 * 60 * 60 * 1000),
+                open: Math.max(open, 1),
+                high: Math.max(high, 1),
+                low: Math.max(low, 1),
+                close: Math.max(close, 1),
+                volume: volume
+            });
+
+            price = close;
+        }
+        return data;
+    }
+
+    const data = generateStockData(30);
+
+    // Calculate statistics
+    const high30 = d3.max(data, d => d.high);
+    const low30 = d3.min(data, d => d.low);
+    const avgPrice = d3.mean(data, d => (d.high + d.low) / 2);
+    const priceChange = data[data.length - 1].close - data[0].open;
+    const percentChange = (priceChange / data[0].open) * 100;
+
+    document.getElementById('stat-high').textContent = `$${high30.toFixed(2)}`;
+    document.getElementById('stat-low').textContent = `$${low30.toFixed(2)}`;
+    document.getElementById('stat-avg').textContent = `$${avgPrice.toFixed(2)}`;
+    document.getElementById('stat-change').innerHTML = `<span class="${priceChange >= 0 ? 'up' : 'down'}">${priceChange >= 0 ? '+' : ''}${priceChange.toFixed(2)} (${percentChange.toFixed(1)}%)</span>`;
+
+    // Dimensions
+    const margin = {top: 20, right: 60, bottom: 80, left: 60};
+    const width = 1200 - margin.left - margin.right;
+    const candleHeight = 350;
+    const volumeHeight = 100;
+    const height = candleHeight + volumeHeight + 20;
+
+    // Create SVG
+    const svg = d3.select("#chart")
+        .append("svg")
+        .attr("width", width + margin.left + margin.right)
+        .attr("height", height + margin.top + margin.bottom)
+        .append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    // Scales
+    const xScale = d3.scaleBand()
+        .domain(data.map((d, i) => i))
+        .range([0, width])
+        .padding(0.3);
+
+    const yScale = d3.scaleLinear()
+        .domain([d3.min(data, d => d.low) * 0.98, d3.max(data, d => d.high) * 1.02])
+        .range([candleHeight, 0]);
+
+    const volumeScale = d3.scaleLinear()
+        .domain([0, d3.max(data, d => d.volume)])
+        .range([volumeHeight, 0]);
+
+    const dateFormat = d3.timeFormat("%m/%d");
+
+    // Grid
+    svg.append("g")
+        .attr("class", "grid")
+        .call(d3.axisLeft(yScale)
+            .tickSize(-width)
+            .tickFormat(""));
+
+    // Axes
+    svg.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${candleHeight})`)
+        .call(d3.axisBottom(xScale)
+            .tickValues(xScale.domain().filter((d, i) => i % 3 === 0))
+            .tickFormat(i => dateFormat(data[i].date)));
+
+    svg.append("g")
+        .attr("class", "axis")
+        .call(d3.axisLeft(yScale).ticks(8).tickFormat(d => `$${d.toFixed(0)}`));
+
+    // Volume axis
+    svg.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${candleHeight + 20})`)
+        .call(d3.axisLeft(volumeScale).ticks(3).tickFormat(d => `${(d/1000000).toFixed(1)}M`));
+
+    // Volume bars
+    svg.selectAll(".volume-bar")
+        .data(data)
+        .enter()
+        .append("rect")
+        .attr("class", d => `volume-bar ${d.close >= d.open ? 'up' : 'down'}`)
+        .attr("x", (d, i) => xScale(i))
+        .attr("y", d => candleHeight + 20 + volumeScale(d.volume))
+        .attr("width", xScale.bandwidth())
+        .attr("height", d => volumeHeight - volumeScale(d.volume));
+
+    // Candlesticks
+    const candles = svg.selectAll(".candle-group")
+        .data(data)
+        .enter()
+        .append("g")
+        .attr("class", "candle-group");
+
+    // Wicks
+    candles.append("line")
+        .attr("class", d => `wick ${d.close >= d.open ? 'up' : 'down'}`)
+        .attr("x1", (d, i) => xScale(i) + xScale.bandwidth() / 2)
+        .attr("x2", (d, i) => xScale(i) + xScale.bandwidth() / 2)
+        .attr("y1", d => yScale(d.high))
+        .attr("y2", d => yScale(d.low))
+        .attr("stroke", d => d.close >= d.open ? '#00d4aa' : '#ff6b6b');
+
+    // Candle bodies
+    candles.append("rect")
+        .attr("class", d => `candle ${d.close >= d.open ? 'up' : 'down'}`)
+        .attr("x", (d, i) => xScale(i))
+        .attr("y", d => yScale(Math.max(d.open, d.close)))
+        .attr("width", xScale.bandwidth())
+        .attr("height", d => Math.abs(yScale(d.open) - yScale(d.close)) || 1);
+
+    // Crosshair
+    const crosshairX = svg.append("line").attr("class", "crosshair").style("opacity", 0);
+    const crosshairY = svg.append("line").attr("class", "crosshair").style("opacity", 0);
+
+    // Info box
+    const infoBox = d3.select(".info-box");
+
+    // Interaction overlay
+    svg.append("rect")
+        .attr("width", width)
+        .attr("height", candleHeight)
+        .attr("fill", "transparent")
+        .on("mousemove", function(event) {
+            const [mx, my] = d3.pointer(event);
+            const index = Math.round(xScale.invert(mx));
+
+            if (index >= 0 && index < data.length) {
+                const d = data[index];
+                const x = xScale(index) + xScale.bandwidth() / 2;
+
+                crosshairX.attr("x1", x).attr("x2", x).attr("y1", 0).attr("y2", candleHeight).style("opacity", 1);
+                crosshairY.attr("x1", 0).attr("x2", width).attr("y1", my).attr("y2", my).style("opacity", 1);
+
+                const change = d.close - d.open;
+                const changeClass = change >= 0 ? 'up' : 'down';
+
+                infoBox
+                    .style("opacity", 1)
+                    .style("left", (event.pageX + 15) + "px")
+                    .style("top", (event.pageY - 100) + "px")
+                    .html(`
+                        <div><span class="label">Date:</span><span class="value">${d3.timeFormat("%B %d, %Y")(d.date)}</span></div>
+                        <div><span class="label">Open:</span><span class="value">$${d.open.toFixed(2)}</span></div>
+                        <div><span class="label">High:</span><span class="value">$${d.high.toFixed(2)}</span></div>
+                        <div><span class="label">Low:</span><span class="value">$${d.low.toFixed(2)}</span></div>
+                        <div><span class="label">Close:</span><span class="value ${changeClass}">$${d.close.toFixed(2)}</span></div>
+                        <div><span class="label">Change:</span><span class="value ${changeClass}">${change >= 0 ? '+' : ''}${change.toFixed(2)} (${((change/d.open)*100).toFixed(2)}%)</span></div>
+                        <div><span class="label">Volume:</span><span class="value">${(d.volume/1000000).toFixed(2)}M</span></div>
+                    `);
+            }
+        })
+        .on("mouseout", function() {
+            crosshairX.style("opacity", 0);
+            crosshairY.style("opacity", 0);
+            infoBox.style("opacity", 0);
+        });
+</script>
+</body>
+</html>

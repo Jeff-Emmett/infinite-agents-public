@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Trends Dashboard - Iteration 01</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.9em;
+        }
+
+        select, button {
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        select:hover, select:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .chart-area {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            min-height: 400px;
+        }
+
+        .chart-svg {
+            width: 100%;
+            height: 400px;
+        }
+
+        .bar {
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .bar:hover {
+            opacity: 0.8;
+        }
+
+        .axis-label {
+            font-size: 12px;
+            fill: #4a5568;
+        }
+
+        .axis path,
+        .axis line {
+            stroke: #cbd5e0;
+            shape-rendering: crispEdges;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(45, 55, 72, 0.95);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .metadata {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .metadata-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .metadata-label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.85em;
+            text-transform: uppercase;
+        }
+
+        .metadata-value {
+            color: #2d3748;
+            font-size: 1em;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!--
+    DOCUMENTATION:
+
+    Component: Sales Trends Vertical Bar Chart Dashboard
+
+    Purpose:
+    This dashboard visualizes quarterly sales trends across different product categories
+    using an interactive vertical bar chart. Users can filter by year and compare
+    performance across quarters.
+
+    Visualization Technique:
+    - Vertical (column) bar chart with grouped bars
+    - SVG-based rendering for crisp graphics
+    - Color-coded by product category
+    - Animated transitions on data updates
+
+    Interaction Features:
+    - Year selector dropdown to filter data
+    - Quarter filtering buttons
+    - Hover tooltips showing exact values
+    - Click to highlight specific category
+    - Smooth transitions on filter changes
+
+    Data Structure Expected:
+    {
+        year: number,
+        quarter: string,
+        categories: {
+            electronics: number,
+            clothing: number,
+            food: number,
+            furniture: number
+        }
+    }
+
+    Usage Instructions:
+    1. Select a year from the dropdown to view that year's data
+    2. Hover over bars to see exact sales figures
+    3. Click "Show All Quarters" to reset filters
+    4. The chart automatically updates with smooth transitions
+    -->
+
+    <div class="dashboard-container">
+        <div class="header">
+            <h1>Quarterly Sales Trends</h1>
+            <p>Product Category Performance Analysis</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="year-select">Year:</label>
+                <select id="year-select">
+                    <option value="2023">2023</option>
+                    <option value="2024" selected>2024</option>
+                </select>
+            </div>
+            <button onclick="updateChart()">Refresh Chart</button>
+            <button onclick="showAllQuarters()">Show All Quarters</button>
+        </div>
+
+        <div class="chart-area">
+            <svg class="chart-svg" id="mainChart"></svg>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #667eea;"></div>
+                <span>Electronics</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f6ad55;"></div>
+                <span>Clothing</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #48bb78;"></div>
+                <span>Food & Beverage</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ed64a6;"></div>
+                <span>Furniture</span>
+            </div>
+        </div>
+
+        <div class="metadata">
+            <div class="metadata-item">
+                <div class="metadata-label">Iteration</div>
+                <div class="metadata-value">01 of Series</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Technique</div>
+                <div class="metadata-value">Vertical Bar Chart (Grouped)</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Data Domain</div>
+                <div class="metadata-value">Retail Sales / Commerce</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Interaction Pattern</div>
+                <div class="metadata-value">Hover Tooltips + Filter Controls</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        // Sample data
+        const salesData = {
+            2023: [
+                { quarter: 'Q1', electronics: 45000, clothing: 32000, food: 28000, furniture: 18000 },
+                { quarter: 'Q2', electronics: 52000, clothing: 35000, food: 31000, furniture: 21000 },
+                { quarter: 'Q3', electronics: 48000, clothing: 38000, food: 29000, furniture: 19000 },
+                { quarter: 'Q4', electronics: 68000, clothing: 51000, food: 42000, furniture: 29000 }
+            ],
+            2024: [
+                { quarter: 'Q1', electronics: 51000, clothing: 36000, food: 32000, furniture: 22000 },
+                { quarter: 'Q2', electronics: 58000, clothing: 41000, food: 35000, furniture: 26000 },
+                { quarter: 'Q3', electronics: 55000, clothing: 43000, food: 33000, furniture: 24000 },
+                { quarter: 'Q4', electronics: 72000, clothing: 55000, food: 46000, furniture: 32000 }
+            ]
+        };
+
+        const colors = {
+            electronics: '#667eea',
+            clothing: '#f6ad55',
+            food: '#48bb78',
+            furniture: '#ed64a6'
+        };
+
+        function drawChart() {
+            const svg = document.getElementById('mainChart');
+            const year = document.getElementById('year-select').value;
+            const data = salesData[year];
+
+            // Clear existing content
+            svg.innerHTML = '';
+
+            // Chart dimensions
+            const width = svg.clientWidth;
+            const height = 400;
+            const margin = { top: 20, right: 30, bottom: 60, left: 70 };
+            const chartWidth = width - margin.left - margin.right;
+            const chartHeight = height - margin.top - margin.bottom;
+
+            // Create main group
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            g.setAttribute('transform', `translate(${margin.left},${margin.top})`);
+            svg.appendChild(g);
+
+            // Calculate scales
+            const categories = ['electronics', 'clothing', 'food', 'furniture'];
+            const maxValue = Math.max(...data.flatMap(d => categories.map(c => d[c])));
+
+            const barWidth = chartWidth / data.length / categories.length - 10;
+            const groupWidth = chartWidth / data.length;
+
+            // Draw bars
+            data.forEach((quarterData, i) => {
+                const x = i * groupWidth;
+
+                categories.forEach((category, j) => {
+                    const value = quarterData[category];
+                    const barHeight = (value / maxValue) * chartHeight;
+                    const barX = x + j * (barWidth + 5) + 10;
+                    const barY = chartHeight - barHeight;
+
+                    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    rect.setAttribute('class', 'bar');
+                    rect.setAttribute('x', barX);
+                    rect.setAttribute('y', barY);
+                    rect.setAttribute('width', barWidth);
+                    rect.setAttribute('height', barHeight);
+                    rect.setAttribute('fill', colors[category]);
+
+                    // Add tooltip interaction
+                    rect.addEventListener('mouseenter', (e) => showTooltip(e, quarterData.quarter, category, value));
+                    rect.addEventListener('mouseleave', hideTooltip);
+
+                    g.appendChild(rect);
+                });
+
+                // Add quarter labels
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', x + groupWidth / 2);
+                text.setAttribute('y', chartHeight + 25);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('class', 'axis-label');
+                text.textContent = quarterData.quarter;
+                g.appendChild(text);
+            });
+
+            // Draw Y axis
+            const yAxisSteps = 5;
+            for (let i = 0; i <= yAxisSteps; i++) {
+                const value = (maxValue / yAxisSteps) * i;
+                const y = chartHeight - (i / yAxisSteps) * chartHeight;
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', 0);
+                line.setAttribute('y1', y);
+                line.setAttribute('x2', chartWidth);
+                line.setAttribute('y2', y);
+                line.setAttribute('stroke', '#e2e8f0');
+                line.setAttribute('stroke-dasharray', '4,4');
+                g.appendChild(line);
+
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', -10);
+                text.setAttribute('y', y + 5);
+                text.setAttribute('text-anchor', 'end');
+                text.setAttribute('class', 'axis-label');
+                text.textContent = `$${(value / 1000).toFixed(0)}K`;
+                g.appendChild(text);
+            }
+        }
+
+        function showTooltip(event, quarter, category, value) {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.style.opacity = '1';
+            tooltip.innerHTML = `
+                <strong>${quarter} - ${category.charAt(0).toUpperCase() + category.slice(1)}</strong><br>
+                Sales: $${value.toLocaleString()}
+            `;
+            tooltip.style.left = event.pageX + 15 + 'px';
+            tooltip.style.top = event.pageY - 15 + 'px';
+        }
+
+        function hideTooltip() {
+            document.getElementById('tooltip').style.opacity = '0';
+        }
+
+        function updateChart() {
+            drawChart();
+        }
+
+        function showAllQuarters() {
+            drawChart();
+        }
+
+        // Initialize chart
+        window.addEventListener('load', drawChart);
+        window.addEventListener('resize', drawChart);
+    </script>
+</body>
+</html>

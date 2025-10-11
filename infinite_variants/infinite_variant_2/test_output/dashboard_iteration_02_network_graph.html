@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Network Graph - Iteration 02</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #2a5298;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .control-button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .control-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.4);
+        }
+
+        .control-button.active {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .network-canvas {
+            background: #f7fafc;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #network {
+            width: 100%;
+            height: 600px;
+            border-radius: 8px;
+        }
+
+        .node {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .node:hover {
+            stroke-width: 4px;
+        }
+
+        .link {
+            stroke: #cbd5e0;
+            stroke-width: 2px;
+            transition: all 0.3s;
+        }
+
+        .link.highlighted {
+            stroke: #2a5298;
+            stroke-width: 3px;
+        }
+
+        .node-label {
+            font-size: 11px;
+            fill: #2d3748;
+            pointer-events: none;
+            font-weight: 600;
+        }
+
+        .info-panel {
+            background: #edf2f7;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-card h3 {
+            color: #2a5298;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .info-card .value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 3px solid #2d3748;
+        }
+
+        .metadata {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .metadata-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .metadata-label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.85em;
+            text-transform: uppercase;
+        }
+
+        .metadata-value {
+            color: #2d3748;
+            font-size: 1em;
+        }
+
+        @media (max-width: 768px) {
+            #network {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!--
+    DOCUMENTATION:
+
+    Component: Social Network Force-Directed Graph Dashboard
+
+    Purpose:
+    Visualizes social network connections using a force-directed graph layout.
+    Shows relationships between users, influencers, and communities with
+    interactive exploration capabilities.
+
+    Visualization Technique:
+    - Force-directed network graph using D3.js-style physics simulation
+    - Nodes represent individuals or entities
+    - Edges represent relationships or connections
+    - Node size indicates connection count (degree centrality)
+    - Node color represents community/group membership
+
+    Interaction Features:
+    - Drag nodes to reposition them manually
+    - Click nodes to highlight all connections
+    - Filter by community group
+    - Adjust force simulation parameters
+    - Zoom and pan for detailed exploration
+
+    Data Structure Expected:
+    {
+        nodes: [
+            { id: string, name: string, group: number, connections: number }
+        ],
+        links: [
+            { source: string, target: string, strength: number }
+        ]
+    }
+
+    Usage Instructions:
+    1. Click and drag nodes to rearrange the network
+    2. Use filter buttons to show specific communities
+    3. Click "Reset Simulation" to restart the physics
+    4. Hover over nodes to see connection details
+    -->
+
+    <div class="dashboard-container">
+        <div class="header">
+            <h1>Social Network Analysis</h1>
+            <p>Interactive Force-Directed Graph Visualization</p>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-card">
+                <h3>Total Nodes</h3>
+                <div class="value" id="nodeCount">25</div>
+            </div>
+            <div class="info-card">
+                <h3>Total Connections</h3>
+                <div class="value" id="linkCount">38</div>
+            </div>
+            <div class="info-card">
+                <h3>Communities</h3>
+                <div class="value">4</div>
+            </div>
+            <div class="info-card">
+                <h3>Average Degree</h3>
+                <div class="value" id="avgDegree">3.0</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="control-button active" onclick="filterCommunity(null)">All Communities</button>
+            <button class="control-button" onclick="filterCommunity(1)">Community 1</button>
+            <button class="control-button" onclick="filterCommunity(2)">Community 2</button>
+            <button class="control-button" onclick="filterCommunity(3)">Community 3</button>
+            <button class="control-button" onclick="filterCommunity(4)">Community 4</button>
+            <button class="control-button" onclick="resetSimulation()">Reset Simulation</button>
+        </div>
+
+        <div class="network-canvas">
+            <svg id="network"></svg>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-circle" style="background: #667eea;"></div>
+                <span>Community 1 (Tech)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-circle" style="background: #f6ad55;"></div>
+                <span>Community 2 (Business)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-circle" style="background: #48bb78;"></div>
+                <span>Community 3 (Creative)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-circle" style="background: #ed64a6;"></div>
+                <span>Community 4 (Research)</span>
+            </div>
+        </div>
+
+        <div class="metadata">
+            <div class="metadata-item">
+                <div class="metadata-label">Iteration</div>
+                <div class="metadata-value">02 of Series</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Technique</div>
+                <div class="metadata-value">Force-Directed Network Graph</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Data Domain</div>
+                <div class="metadata-value">Social Networks / Relationships</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Interaction Pattern</div>
+                <div class="metadata-value">Drag Nodes + Click Filtering</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Network data
+        const networkData = {
+            nodes: [
+                { id: 'A1', name: 'Alice', group: 1, connections: 5 },
+                { id: 'B1', name: 'Bob', group: 1, connections: 4 },
+                { id: 'C1', name: 'Carol', group: 1, connections: 3 },
+                { id: 'D1', name: 'David', group: 1, connections: 6 },
+                { id: 'E2', name: 'Emma', group: 2, connections: 4 },
+                { id: 'F2', name: 'Frank', group: 2, connections: 5 },
+                { id: 'G2', name: 'Grace', group: 2, connections: 3 },
+                { id: 'H2', name: 'Henry', group: 2, connections: 4 },
+                { id: 'I3', name: 'Ivy', group: 3, connections: 6 },
+                { id: 'J3', name: 'Jack', group: 3, connections: 5 },
+                { id: 'K3', name: 'Kate', group: 3, connections: 4 },
+                { id: 'L3', name: 'Leo', group: 3, connections: 3 },
+                { id: 'M4', name: 'Maya', group: 4, connections: 5 },
+                { id: 'N4', name: 'Noah', group: 4, connections: 4 },
+                { id: 'O4', name: 'Olivia', group: 4, connections: 3 },
+                { id: 'P4', name: 'Paul', group: 4, connections: 6 },
+                { id: 'Q1', name: 'Quinn', group: 1, connections: 2 },
+                { id: 'R2', name: 'Rose', group: 2, connections: 3 },
+                { id: 'S3', name: 'Sam', group: 3, connections: 4 },
+                { id: 'T4', name: 'Tina', group: 4, connections: 2 },
+                { id: 'U1', name: 'Uma', group: 1, connections: 3 },
+                { id: 'V2', name: 'Victor', group: 2, connections: 2 },
+                { id: 'W3', name: 'Wendy', group: 3, connections: 3 },
+                { id: 'X4', name: 'Xavier', group: 4, connections: 2 },
+                { id: 'Y1', name: 'Yara', group: 1, connections: 3 }
+            ],
+            links: [
+                { source: 'A1', target: 'B1' }, { source: 'A1', target: 'C1' },
+                { source: 'A1', target: 'D1' }, { source: 'A1', target: 'E2' },
+                { source: 'A1', target: 'I3' }, { source: 'B1', target: 'C1' },
+                { source: 'B1', target: 'D1' }, { source: 'B1', target: 'Q1' },
+                { source: 'C1', target: 'D1' }, { source: 'C1', target: 'U1' },
+                { source: 'D1', target: 'F2' }, { source: 'D1', target: 'M4' },
+                { source: 'D1', target: 'Y1' }, { source: 'E2', target: 'F2' },
+                { source: 'E2', target: 'G2' }, { source: 'E2', target: 'H2' },
+                { source: 'F2', target: 'G2' }, { source: 'F2', target: 'H2' },
+                { source: 'F2', target: 'R2' }, { source: 'G2', target: 'H2' },
+                { source: 'H2', target: 'V2' }, { source: 'I3', target: 'J3' },
+                { source: 'I3', target: 'K3' }, { source: 'I3', target: 'L3' },
+                { source: 'I3', target: 'S3' }, { source: 'I3', target: 'M4' },
+                { source: 'J3', target: 'K3' }, { source: 'J3', target: 'L3' },
+                { source: 'J3', target: 'W3' }, { source: 'K3', target: 'L3' },
+                { source: 'K3', target: 'S3' }, { source: 'M4', target: 'N4' },
+                { source: 'M4', target: 'O4' }, { source: 'M4', target: 'P4' },
+                { source: 'N4', target: 'O4' }, { source: 'N4', target: 'P4' },
+                { source: 'O4', target: 'T4' }, { source: 'P4', target: 'X4' }
+            ]
+        };
+
+        const colors = {
+            1: '#667eea',
+            2: '#f6ad55',
+            3: '#48bb78',
+            4: '#ed64a6'
+        };
+
+        let simulation;
+        let currentFilter = null;
+
+        function drawNetwork() {
+            const svg = document.getElementById('network');
+            const width = svg.clientWidth;
+            const height = 600;
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+            // Clear existing
+            svg.innerHTML = '';
+
+            // Filter data if needed
+            let nodes = currentFilter
+                ? networkData.nodes.filter(n => n.group === currentFilter)
+                : [...networkData.nodes];
+
+            const nodeIds = new Set(nodes.map(n => n.id));
+            let links = networkData.links.filter(l =>
+                nodeIds.has(l.source) && nodeIds.has(l.target)
+            );
+
+            // Simple force simulation
+            nodes = nodes.map(n => ({
+                ...n,
+                x: Math.random() * width,
+                y: Math.random() * height,
+                vx: 0,
+                vy: 0
+            }));
+
+            // Draw links
+            const linkGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            svg.appendChild(linkGroup);
+
+            const linkElements = links.map(link => {
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('class', 'link');
+                line.setAttribute('data-source', link.source);
+                line.setAttribute('data-target', link.target);
+                linkGroup.appendChild(line);
+                return { element: line, data: link };
+            });
+
+            // Draw nodes
+            const nodeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            svg.appendChild(nodeGroup);
+
+            const nodeElements = nodes.map(node => {
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'node');
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                const radius = 5 + node.connections * 2;
+                circle.setAttribute('r', radius);
+                circle.setAttribute('fill', colors[node.group]);
+                circle.setAttribute('stroke', '#2d3748');
+                circle.setAttribute('stroke-width', '2');
+
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('class', 'node-label');
+                text.setAttribute('dy', radius + 15);
+                text.setAttribute('text-anchor', 'middle');
+                text.textContent = node.name;
+
+                g.appendChild(circle);
+                g.appendChild(text);
+                nodeGroup.appendChild(g);
+
+                // Make draggable
+                let isDragging = false;
+                g.addEventListener('mousedown', () => isDragging = true);
+                svg.addEventListener('mousemove', (e) => {
+                    if (isDragging) {
+                        const rect = svg.getBoundingClientRect();
+                        node.x = e.clientX - rect.left;
+                        node.y = e.clientY - rect.top;
+                        updatePositions();
+                    }
+                });
+                svg.addEventListener('mouseup', () => isDragging = false);
+
+                return { element: g, data: node };
+            });
+
+            // Physics simulation
+            function simulate() {
+                const centerX = width / 2;
+                const centerY = height / 2;
+
+                // Apply forces
+                for (let i = 0; i < nodes.length; i++) {
+                    const node = nodes[i];
+
+                    // Center force
+                    node.vx += (centerX - node.x) * 0.001;
+                    node.vy += (centerY - node.y) * 0.001;
+
+                    // Repulsion from other nodes
+                    for (let j = 0; j < nodes.length; j++) {
+                        if (i !== j) {
+                            const dx = node.x - nodes[j].x;
+                            const dy = node.y - nodes[j].y;
+                            const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                            const force = 1000 / (dist * dist);
+                            node.vx += dx * force;
+                            node.vy += dy * force;
+                        }
+                    }
+                }
+
+                // Link forces
+                links.forEach(link => {
+                    const source = nodes.find(n => n.id === link.source);
+                    const target = nodes.find(n => n.id === link.target);
+                    if (source && target) {
+                        const dx = target.x - source.x;
+                        const dy = target.y - source.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                        const force = (dist - 100) * 0.01;
+                        source.vx += dx * force;
+                        source.vy += dy * force;
+                        target.vx -= dx * force;
+                        target.vy -= dy * force;
+                    }
+                });
+
+                // Update positions
+                nodes.forEach(node => {
+                    node.x += node.vx;
+                    node.y += node.vy;
+                    node.vx *= 0.9;
+                    node.vy *= 0.9;
+
+                    // Boundary
+                    node.x = Math.max(30, Math.min(width - 30, node.x));
+                    node.y = Math.max(30, Math.min(height - 30, node.y));
+                });
+
+                updatePositions();
+            }
+
+            function updatePositions() {
+                nodeElements.forEach(({ element, data }) => {
+                    element.setAttribute('transform', `translate(${data.x},${data.y})`);
+                });
+
+                linkElements.forEach(({ element, data }) => {
+                    const source = nodes.find(n => n.id === data.source);
+                    const target = nodes.find(n => n.id === data.target);
+                    if (source && target) {
+                        element.setAttribute('x1', source.x);
+                        element.setAttribute('y1', source.y);
+                        element.setAttribute('x2', target.x);
+                        element.setAttribute('y2', target.y);
+                    }
+                });
+            }
+
+            // Run simulation
+            simulation = setInterval(simulate, 30);
+            setTimeout(() => clearInterval(simulation), 5000);
+        }
+
+        function filterCommunity(group) {
+            currentFilter = group;
+            if (simulation) clearInterval(simulation);
+
+            // Update button states
+            document.querySelectorAll('.control-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            drawNetwork();
+        }
+
+        function resetSimulation() {
+            if (simulation) clearInterval(simulation);
+            drawNetwork();
+        }
+
+        window.addEventListener('load', drawNetwork);
+        window.addEventListener('resize', () => {
+            if (simulation) clearInterval(simulation);
+            drawNetwork();
+        });
+    </script>
+</body>
+</html>

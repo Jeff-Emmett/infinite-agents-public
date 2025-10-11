@@ -1,0 +1,15 @@
+{
+  "allowed_tools": [
+    "Write",
+    "Edit",
+    "Read",
+    "Bash",
+    "Glob",
+    "Grep",
+    "WebFetch",
+    "WebSearch",
+    "TodoWrite",
+    "SlashCommand"
+  ],
+  "description": "Quality Evaluation & Ranking System variant - automated quality assessment with ReAct reasoning pattern"
+}

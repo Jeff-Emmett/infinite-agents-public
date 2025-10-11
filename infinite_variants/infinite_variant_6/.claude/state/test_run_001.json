@@ -1,0 +1,121 @@
+{
+  "run_id": "test_run_001",
+  "spec_path": "specs/example_spec.md",
+  "output_dir": "test_output",
+  "total_count": 5,
+  "url_strategy_path": null,
+  "status": "completed",
+  "created_at": "2025-10-10T23:50:10Z",
+  "updated_at": "2025-10-10T23:56:13Z",
+  "completed_iterations": 5,
+  "failed_iterations": 0,
+  "iterations": [
+    {
+      "number": 1,
+      "status": "completed",
+      "output_file": "test_output/visualization_1.html",
+      "web_url": "https://observablehq.com/@d3/bar-chart",
+      "started_at": "2025-10-10T23:50:15Z",
+      "completed_at": "2025-10-10T23:50:20Z",
+      "validation_hash": "abc123def456iter1",
+      "metadata": {
+        "techniques_learned": [
+          "Basic D3 bar chart with scales",
+          "SVG axis generation",
+          "Interactive tooltips with transitions"
+        ],
+        "data_source": "https://data.giss.nasa.gov/gistemp/",
+        "file_size": 9218,
+        "generation_time_seconds": 5
+      }
+    },
+    {
+      "number": 2,
+      "status": "completed",
+      "output_file": "test_output/visualization_2.html",
+      "web_url": "https://observablehq.com/@d3/force-directed-graph",
+      "started_at": "2025-10-10T23:51:20Z",
+      "completed_at": "2025-10-10T23:51:28Z",
+      "validation_hash": "xyz789abc012iter2",
+      "metadata": {
+        "techniques_learned": [
+          "Force-directed layout with d3.forceSimulation",
+          "Dynamic node dragging with pointer events",
+          "Link strength and distance constraints"
+        ],
+        "data_source": "https://api.github.com/repos",
+        "file_size": 12048,
+        "generation_time_seconds": 8
+      }
+    },
+    {
+      "number": 3,
+      "status": "completed",
+      "output_file": "test_output/visualization_3.html",
+      "web_url": "https://observablehq.com/@d3/focus-context",
+      "started_at": "2025-10-10T23:52:30Z",
+      "completed_at": "2025-10-10T23:52:40Z",
+      "validation_hash": "qwe456rty789iter3",
+      "metadata": {
+        "techniques_learned": [
+          "Brush selection for focus + context pattern",
+          "Coordinated views with zoom synchronization",
+          "Area charts with linear gradients"
+        ],
+        "data_source": "https://api.carbonintensity.org.uk",
+        "file_size": 12359,
+        "generation_time_seconds": 10
+      }
+    },
+    {
+      "number": 4,
+      "status": "completed",
+      "output_file": "test_output/visualization_4.html",
+      "web_url": "https://observablehq.com/@d3/collapsible-tree",
+      "started_at": "2025-10-10T23:54:25Z",
+      "completed_at": "2025-10-10T23:54:35Z",
+      "validation_hash": "asd123zxc456iter4",
+      "metadata": {
+        "techniques_learned": [
+          "Hierarchical tree layout with d3.tree",
+          "Collapsible nodes with state tracking",
+          "Smooth transitions for expand/collapse"
+        ],
+        "data_source": "https://api.example.com/org",
+        "file_size": 9260,
+        "generation_time_seconds": 10
+      }
+    },
+    {
+      "number": 5,
+      "status": "completed",
+      "output_file": "test_output/visualization_5.html",
+      "web_url": "https://observablehq.com/@d3/scatterplot",
+      "started_at": "2025-10-10T23:55:15Z",
+      "completed_at": "2025-10-10T23:55:28Z",
+      "validation_hash": "poi098lkj765iter5",
+      "metadata": {
+        "techniques_learned": [
+          "Scatter plot with size encoding",
+          "Animated data transitions between states",
+          "Color scales for categorical data"
+        ],
+        "data_source": "https://api.worldbank.org",
+        "file_size": 12701,
+        "generation_time_seconds": 13
+      }
+    }
+  ],
+  "used_urls": [
+    "https://observablehq.com/@d3/bar-chart",
+    "https://observablehq.com/@d3/force-directed-graph",
+    "https://observablehq.com/@d3/focus-context",
+    "https://observablehq.com/@d3/collapsible-tree",
+    "https://observablehq.com/@d3/scatterplot"
+  ],
+  "validation": {
+    "last_check": "2025-10-10T23:56:38Z",
+    "consistency_score": 1.0,
+    "issues": []
+  }
+}
