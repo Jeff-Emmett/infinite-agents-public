@@ -2210,8 +2210,8 @@
             const emoji = categoryEmojis[category] || '🖼️';
 
             return `
-                <div class="demo-card" data-category="${category}" data-title="${demo.title.toLowerCase()}" data-type="${demo.type.toLowerCase()}" data-path="${demo.path}">
-                    <div class="demo-screenshot" onclick="window.location.href='${demo.path}'">
+                <div class="demo-card" data-category="${category}" data-title="${demo.title.toLowerCase()}" data-type="${demo.type.toLowerCase()}" data-path="${demo.path}" onclick="window.location.href='${demo.path}'">
+                    <div class="demo-screenshot">
                         <img src="${screenshotPath}"
                              alt="${demo.title} screenshot"
                              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
