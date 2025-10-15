@@ -1,8 +1,11 @@
-# Context Window Prime
+# Context The Full Initial Infinite Agentic Loop
 
 RUN:
     git ls-files
+    @.claude/commands/sync.md
 
 READ:
-    README.md
-    ai_docs/claude_code_fresh_tutorials.md
+    ai_docs/full-initial.md
+    .claude/commands/infinite-web.md
+    DASHBOARD.md
+
