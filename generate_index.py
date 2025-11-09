@@ -87,6 +87,7 @@ def generate_demo_data():
         'sdg': [],
         'd3': [],
         'mapbox': [],
+        'vaccineTimeseries': [],
         'claudeDevTools': [],
         'uiSingle': [],
         'uiModular': [],
@@ -163,6 +164,21 @@ def generate_demo_data():
             'path': str(filepath),
             'type': 'Globe Visualization',
             'techniques': ['Mapbox GL JS', '3D Globe', 'GeoJSON']
+        })
+
+    # Scan Vaccine Time Series demos
+    vaccine_dirs = sorted(Path('vaccine_timeseries').glob('vaccine_timeseries_*/index.html')) if os.path.exists('vaccine_timeseries') else []
+    for i, filepath in enumerate(vaccine_dirs, 1):
+        title = extract_title_from_html(str(filepath)) or f"Vaccine Timeline {i}"
+        description = extract_description_from_html(str(filepath))
+
+        demos['vaccineTimeseries'].append({
+            'number': i,
+            'title': title,
+            'description': description,
+            'path': str(filepath),
+            'type': 'Timeline Visualization',
+            'techniques': ['Mapbox GL JS', 'Chart.js', 'Time Series', 'Public Health']
         })
 
     # Scan Claude Code DevTools demos
@@ -272,6 +288,7 @@ def generate_index_html(demos):
     sdg_count = len(demos['sdg'])
     d3_count = len(demos['d3'])
     mapbox_count = len(demos['mapbox'])
+    vaccine_count = len(demos['vaccineTimeseries'])
     devtools_count = len(demos['claudeDevTools'])
     ui_count = len(demos['uiSingle']) + len(demos['uiModular'])
 
@@ -356,6 +373,7 @@ def main():
     print(f"   • SDG Networks: {len(demos['sdg'])}")
     print(f"   • D3 Visualizations: {len(demos['d3'])}")
     print(f"   • Mapbox Globes: {len(demos['mapbox'])}")
+    print(f"   • Vaccine Timeseries: {len(demos['vaccineTimeseries'])}")
     print(f"   • Claude DevTools: {len(demos['claudeDevTools'])}")
     print(f"   • UI Single File: {len(demos['uiSingle'])}")
     print(f"   • UI Modular: {len(demos['uiModular'])}")

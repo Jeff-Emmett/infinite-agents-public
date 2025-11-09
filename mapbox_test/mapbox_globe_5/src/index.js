@@ -17,7 +17,7 @@ const map = new mapboxgl.Map({
 
 // Auto-rotation state
 let userInteracting = false;
-let rotationActive = true;
+let rotationActive = false;  // Auto-rotation disabled
 
 // Track current styling metric
 let currentSizeMetric = 'enrollment';
