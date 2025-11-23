@@ -468,3 +468,213 @@ A successful Mapbox globe iteration demonstrates:
 - Project structure notes
 
 Generate globe visualizations that progressively evolve from basic global data displays to masterful, interactive 3D visualizations through systematic web-enhanced learning of Mapbox GL JS capabilities.
+
+---
+
+## Shared Architecture (Added 2025)
+
+### **Problem Identified**
+Iterations 10-13 encountered critical failures:
+- **Invalid Mapbox tokens**: Placeholder strings instead of valid tokens
+- **Layer type mismatches**: Fill layers (requires Polygons) used with Point data
+- **Inconsistent data generation**: Each demo generated data differently
+- **No validation**: Silent failures with no error messages
+
+### **Solution: Shared Module Architecture**
+
+A centralized architecture was created in `mapbox_test/shared/` to ensure reliability across all visualizations:
+
+```
+mapbox_test/
+├── shared/                          # Shared infrastructure for all demos
+│   ├── mapbox-config.js            # Token management & validation
+│   ├── data-generator.js           # Unified data generation
+│   └── layer-factory.js            # Best-practice layer creation
+│
+├── mapbox_globe_10/                # Uses shared architecture
+├── mapbox_globe_11/                # Uses shared architecture
+├── mapbox_globe_12/                # Uses shared architecture
+├── mapbox_globe_13/                # Uses shared architecture
+└── mapbox_globe_14/                # Reference implementation
+```
+
+#### **1. mapbox-config.js** - Token Management
+- Centralized token storage (uses validated token from globe_14)
+- Automatic validation on startup
+- User-friendly error messages for invalid tokens
+- Auto-applies token to mapboxgl when imported
+
+```javascript
+import { MAPBOX_CONFIG } from '../shared/mapbox-config.js';
+MAPBOX_CONFIG.applyToken(); // Validates and applies
+```
+
+#### **2. data-generator.js** - Unified Data Generation
+- 60+ countries with accurate geographic centroids
+- Consistent Point geometry structure (no Polygon issues)
+- Realistic vaccine-specific metrics
+- WHO regions and income level classifications
+- Exports: `generateVaccineData(vaccineType)`
+
+```javascript
+import { generateVaccineData } from '../shared/data-generator.js';
+const polioData = generateVaccineData('polio');
+```
+
+Supported vaccine types:
+- `'polio'` - Coverage by year (1980-2020), eradication status
+- `'measles'` - Dose 1/2 coverage, cases, deaths (2023)
+- `'smallpox'` - Endemic status by decade (1950-1980)
+- `'dtp3'` - Coverage, zero-dose children, mortality rates
+- `'hpv'` - Coverage, cancer prevention metrics
+
+#### **3. layer-factory.js** - Best-Practice Layers
+- Pre-configured circle layers (work with Point geometries)
+- Color scales: coverage, diverging, purple, blue-orange
+- Atmosphere presets: default, dark, medical, purple
+- Helper methods: legends, popups, hover effects
+
+```javascript
+import { LayerFactory, COLOR_SCALES } from '../shared/layer-factory.js';
+
+const factory = new LayerFactory(map);
+
+// Apply atmosphere
+factory.applyGlobeAtmosphere({ theme: 'medical' });
+
+// Create optimized circle layer
+const layer = factory.createCircleLayer({
+    id: 'vaccine-circles',
+    source: 'vaccine-data',
+    sizeProperty: 'population',
+    colorProperty: 'coverage_2020',
+    colorScale: 'coverage'
+});
+```
+
+### **Migration Pattern**
+
+**Updated HTML:**
+```html
+<!-- Load shared Mapbox configuration BEFORE main script -->
+<script type="module">
+    import { MAPBOX_CONFIG } from '../shared/mapbox-config.js';
+    MAPBOX_CONFIG.applyToken(); // Validates and applies token
+</script>
+
+<!-- Load main application -->
+<script type="module" src="src/index.js"></script>
+```
+
+**Updated JavaScript:**
+```javascript
+import { MAPBOX_CONFIG } from '../../shared/mapbox-config.js';
+import { generateVaccineData } from '../../shared/data-generator.js';
+import { LayerFactory, COLOR_SCALES } from '../../shared/layer-factory.js';
+
+// Generate data (Point geometries)
+const vaccineData = generateVaccineData('polio');
+
+// Initialize map with validated config
+const map = new mapboxgl.Map({
+    container: 'map',
+    ...MAPBOX_CONFIG.getMapOptions({
+        center: [20, 20],
+        zoom: 1.5
+    })
+});
+
+map.on('load', () => {
+    const factory = new LayerFactory(map);
+    factory.applyGlobeAtmosphere({ theme: 'medical' });
+
+    // Add data source
+    map.addSource('vaccine-data', {
+        type: 'geojson',
+        data: vaccineData
+    });
+
+    // Create circle layer (not fill!)
+    const layer = factory.createCircleLayer({
+        id: 'vaccine-circles',
+        source: 'vaccine-data',
+        colorProperty: 'coverage_2020',
+        colorScale: 'coverage'
+    });
+
+    map.addLayer(layer);
+});
+```
+
+### **Key Benefits**
+✅ **Reliability**: Valid token guaranteed across all demos
+✅ **Consistency**: All demos use same data structure and patterns
+✅ **Maintainability**: Fix bugs in shared modules, not individual demos
+✅ **Performance**: Best-practice layers with optimized expressions
+✅ **Validation**: Automatic error detection and user feedback
+✅ **Scalability**: Easy to add new vaccine types or demos
+
+### **Documentation**
+Complete migration guide available at:
+`mapbox_test/CRITICAL_FIXES_GUIDE.md`
+
+### **Additional Fixes (Null Handling & Color Scales)**
+
+**Problem**: Mapbox expressions failed when encountering null/undefined property values:
+- Console errors: `Expected value to be of type number, but found null instead`
+- Invalid filter configurations: `array expected, null found`
+- Color scales semantically reversed (high coverage showed red instead of green)
+
+**Solutions Applied**:
+
+1. **Null Value Handling with Coalesce**:
+   - All `['get', 'property']` expressions wrapped with `['coalesce', ['get', 'property'], 0]`
+   - Applies to: size expressions, color expressions, filter expressions
+   - Defaults null/undefined to 0 to prevent expression failures
+
+2. **Conditional Filter Assignment**:
+   - Layer factory only adds `filter` property when truthy (not null)
+   - Prevents Mapbox validation errors for null filters
+
+3. **Color Scale Correction**:
+   - `coverageReverse` scale colors were backwards
+   - **Before**: 0% = green, 100% = red (inverted semantics)
+   - **After**: 0-20% = red (bad), 80-100% = green (good)
+   - Now correctly shows high coverage as green (positive) and low coverage as red (critical)
+
+**Code Examples**:
+
+```javascript
+// Fixed: Color expression with coalesce
+createColorExpression(property, scaleName) {
+    const expression = [
+        'interpolate',
+        ['linear'],
+        ['coalesce', ['get', property], 0]  // ✅ Handles null values
+    ];
+    // ... add color stops
+    return expression;
+}
+
+// Fixed: Conditional filter assignment
+const layer = { id, type: 'circle', source, paint: {...} };
+if (filter) {  // ✅ Only add if not null
+    layer.filter = filter;
+}
+return layer;
+
+// Fixed: coverageReverse scale
+coverageReverse: {
+    domain: [0, 100],
+    colors: ['#d73027', '#fc8d59', '#fee08b', '#d9ef8b', '#91cf60', '#1a9850'],
+    //       Red (0%)  →  Orange  →  Yellow  →  Lt.Green → Green (100%)
+    stops: [0, 20, 40, 60, 80, 100]
+}
+```
+
+### **Status**
+- **Fixed**: globe_10 (Polio), globe_11 (Measles), globe_12 (Smallpox), globe_13 (DTP3)
+- **Null Handling**: All shared layer factory expressions now resilient to null values
+- **Color Semantics**: Coverage scales correctly show green=good, red=bad
+- **Reference**: globe_14 (HPV) - original working implementation
+- **All demos now render correctly with visible, properly-colored data on the globe**
