@@ -1,1 +1,7 @@
 node_modules/
+
+# Submodule directories (not needed for deployment)
+ai_docs/claude-code-hooks-multi-agent-observability/
+ai_docs/claude-code-search/
+ai_docs/sdg-network-modelling/
+ai_docs/three.js/
